@@ -280,30 +280,33 @@ private struct FolderSourceRow: View {
     }
 }
 
-/// The two ways a folder grows, as full-width rows: the same button New Folder is.
+/// The two ways a folder grows, side by side and right-aligned in one row.
 private struct FolderAddRows: View {
     let folder: AppFolder
     @Environment(FolderStore.self) private var store
     @State private var pickingApp = false
 
     var body: some View {
-        Button {
-            pickingApp = true
-        } label: {
-            Label("Add App", systemImage: "plus")
-        }
-        .popover(isPresented: $pickingApp, arrowEdge: .bottom) {
-            AppPickerPopover(excluded: Set(folder.apps)) { bundleID in
-                store.add(bundleID, to: folder.id)
-                pickingApp = false
+        HStack(spacing: Theme.Spacing.md) {
+            Spacer(minLength: 0)
+            Button {
+                pickingApp = true
+            } label: {
+                Label("Add App", systemImage: "plus")
             }
+            .popover(isPresented: $pickingApp, arrowEdge: .bottom) {
+                AppPickerPopover(excluded: Set(folder.apps)) { bundleID in
+                    store.add(bundleID, to: folder.id)
+                    pickingApp = false
+                }
+            }
+            Button {
+                addFileFolder()
+            } label: {
+                Label("Add Folder", systemImage: "plus")
+            }
+            .help("List the apps and Finder aliases inside a folder on disk")
         }
-        Button {
-            addFileFolder()
-        } label: {
-            Label("Add Folder", systemImage: "plus")
-        }
-        .help("List the apps and Finder aliases inside a folder on disk")
     }
 
     /// A file folder is stored as a path, so the folder lists whatever is in it right now.
