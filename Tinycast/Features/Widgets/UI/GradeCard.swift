@@ -32,7 +32,7 @@ struct GradeIndicator: View {
         VStack(alignment: .leading, spacing: metrics.spacing.xxs) {
             HStack(alignment: .firstTextBaseline, spacing: metrics.spacing.sm) {
                 Text(summary.grade)
-                    .font(.system(size: metrics.scaled(24), weight: .semibold, design: .rounded))
+                    .font(metrics.typography.calcResult.weight(.semibold))
                     .foregroundStyle(summary.color)
                     .monospacedDigit()
                 Spacer(minLength: 0)
