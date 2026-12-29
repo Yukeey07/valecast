@@ -35,34 +35,64 @@ struct FolderUnlockScreen: PaletteScreen {
     func body(selection: Int, scroll: ScrollIntent) -> AnyView {
         AnyView(
             FolderUnlockPage(
-                name: title, displayed: shown, typed: $typedHere,
+                name: title, displayed: shown, typed: nil,
                 showsPIN: coordinator.pinAvailable,
                 failure: coordinator.failure, isAuthenticating: coordinator.isAuthenticating,
-                onTouchID: { coordinator.authenticateFromPage() },
-                onSubmit: submit
+                onTouchID: { coordinator.authenticateFromPage() }
             )
-            .onChange(of: vm.query) { _, line in
-                // Then the palette's field, narrowed to digits: anything else is dropped as it arrives.
-                let clean = PINDigits.sanitize(line)
-                guard clean == line else {
-                    vm.query = clean
-                    return
-                }
-                guard clean.count == FolderPINDots.length else { return }
-                submit(clean)
-            }
+            // The digits come from the keypad itself, not from focus: the palette's hidden search field
+            // holds the responder, so a key monitor is the only thing that hears a key here.
+            .background(
+                PINKeyMonitor(
+                    onDigit: { digit in
+                        guard typedHere.count < FolderPINDots.length else { return }
+                        typedHere.append(digit)
+                        if typedHere.count == FolderPINDots.length { submit(typedHere) }
+                    },
+                    onDelete: { if !typedHere.isEmpty { typedHere.removeLast() } }
+                )
+                .frame(width: 1, height: 1)
+                .opacity(0.02))
         )
+    }
+
+    /// The footer's round Touch ID button, in the palette's own chrome.
+    var footerAccessory: AnyView? {
+        AnyView(TouchIDFooterButton(action: { coordinator.authenticateFromPage() }))
     }
 
     /// A four-digit code is the attempt, and the pad empties either way: a failure says why.
     private func submit(_ pin: String) {
         coordinator.submitPIN(pin)
         typedHere = ""
-        vm.query = ""
     }
 
     private var title: String {
         guard let folder = coordinator.folder else { return String(localized: "Locked Folder") }
         return folder.name.isEmpty ? folder.alias : folder.name
+    }
+}
+
+/// The footer's round Touch ID button: the palette's own chrome — the size and hover of its menu
+/// circle — with a fingerprint in it.
+private struct TouchIDFooterButton: View {
+    let action: () -> Void
+
+    @Environment(\.metrics) private var metrics
+    @State private var hovered = false
+
+    var body: some View {
+        Button(action: action) {
+            Image(systemName: "touchid")
+                .font(.system(size: 13))
+                .foregroundStyle(Theme.Colors.textSecondary)
+                .frame(width: metrics.size.menuButton, height: metrics.size.menuButton)
+                .background(Circle().fill(hovered ? Theme.Colors.rowHover : Color.clear))
+                .contentShape(.circle)
+        }
+        .buttonStyle(.plain)
+        .armedHover($hovered)
+        .help("Unlock with Touch ID")
+        .accessibilityLabel(Text("Unlock with Touch ID"))
     }
 }

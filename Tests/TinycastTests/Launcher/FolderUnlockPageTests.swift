@@ -17,13 +17,13 @@ import Testing
         #expect(PINDigits.sanitize("") == "")
     }
 
-    /// Draws the page at a known size and keeps the picture, so where the button lands can be seen
+    /// Draws the page at a known size and keeps the picture, so what the dots look like can be seen
     /// rather than assumed.
-    @Test func thePageDrawsItsDotsAndItsButton() throws {
+    @Test func thePageDrawsItsDots() throws {
         let page = FolderUnlockPage(
             name: "Dev tools", displayed: "12", typed: nil, showsPIN: true, failure: nil,
             isAuthenticating: false, onTouchID: {})
-        .frame(width: 700, height: 420)
+            .frame(width: 700, height: 420)
         .background(Color(white: 0.12))
 
         let renderer = ImageRenderer(content: page)

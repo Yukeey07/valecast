@@ -1117,6 +1117,10 @@ struct RootPaletteView: View {
                 )
                 .fixedSize()
             }
+            if let accessory = screen.footerAccessory {
+                Spacer(minLength: 0)
+                accessory
+            }
         }
         .padding(.horizontal, metrics.spacing.md)
         .frame(height: metrics.size.bottomBarHeight)
