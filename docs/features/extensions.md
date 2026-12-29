@@ -340,10 +340,13 @@ screens hold (see [palette.md](palette.md)).
   `Form.Sidebar` child the form lays out exactly as before.
 
   **`Form.Section` groups a form's fields under a drawn header** (also this fork's). Its children
-  draw under the section's `title` — semibold, flush left — with an optional `subtitle` beneath,
-  and the header takes a little more air than a row so a checklist reads in parts. A section's
-  fields splice into the flat focus order where the section sits; fields outside any section stay
-  loose, exactly as a section-less form draws them.
+  draw under the section's `title` — semibold, flush left, with an optional `icon` before it (any
+  `ImageLike`: a symbol name, an emoji, or an asset) — and an optional `subtitle` beneath. A header
+  takes a little more air than a row, and every header past the first draws a hairline above it, so
+  a checklist reads in parts. A sidebar form's main column also reads tighter than a labelled form
+  (its own row pitch) and holds a `mainColumnInset` from the panel's edge. A section's fields splice
+  into the flat focus order where the section sits; fields outside any section stay loose, exactly
+  as a section-less form draws them.
 
   **Every control is drawn by the feature, none by SwiftUI's stock parts.** `ExtensionFieldChrome`
   is the one rounded surface they all share and `ExtensionFormMetrics` the one place their geometry

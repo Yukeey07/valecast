@@ -39,8 +39,14 @@ struct ExtensionFormMetrics {
     var checkboxFirstLineInset: CGFloat { scaled(2) }
     /// A section header sits a step further from what precedes it than one row does.
     var sectionTopSpacing: CGFloat { scaled(10) }
+    /// The header's icon box; the symbol inside it draws at a fraction of this.
+    var sectionIconSize: CGFloat { scaled(22) }
     /// The gap between one labelled row and the next, tuned by eye rather than derived.
     var rowSpacing: CGFloat { scaled(18) }
+    /// A sidebar form's main column is a checklist, so its rows read tighter than a labelled form's.
+    var checklistRowSpacing: CGFloat { scaled(12) }
+    /// Room between the main column's text and the panel's edge; only a sidebar form asks for it.
+    var mainColumnInset: CGFloat { scaled(14) }
     /// The gap a separator adds on each side, so a group reads apart from the one before it.
     var separatorSpacing: CGFloat { scaled(4) }
     /// Room above the first row and below the last, so neither touches the bars.

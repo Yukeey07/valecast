@@ -163,7 +163,8 @@ struct ExtensionScreen: Equatable {
             var loose: [RenderNode] = []
             func closeLoose() {
                 guard let first = loose.first else { return }
-                groups.append(ExtensionFormGroup(id: first.id, title: nil, subtitle: nil, fields: loose))
+                groups.append(
+                    ExtensionFormGroup(id: first.id, title: nil, subtitle: nil, icon: nil, fields: loose))
                 loose = []
             }
             for child in root.children {
@@ -175,6 +176,7 @@ struct ExtensionScreen: Equatable {
                     groups.append(
                         ExtensionFormGroup(
                             id: child.id, title: child.string("title"), subtitle: child.string("subtitle"),
+                            icon: child.string("icon"),
                             fields: child.children.filter { $0.type.hasPrefix("Form.") }))
                 default:
                     if child.type.hasPrefix("Form.") { loose.append(child) }
@@ -305,6 +307,8 @@ struct ExtensionFormGroup: Equatable, Identifiable {
     let id: Int
     let title: String?
     let subtitle: String?
+    /// The header's `icon`: any `ImageLike` — a symbol name, an emoji, an asset.
+    let icon: String?
     let fields: [RenderNode]
 }
 

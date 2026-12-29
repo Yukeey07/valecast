@@ -14,6 +14,7 @@ struct ExtensionFormView: View {
     let onSubmit: () -> Void
     /// Told when a control owns the keyboard, so a bare backspace edits instead of backing out.
     @Environment(PaletteState.self) private var palette
+    @Environment(\.isDarkAppearance) private var isDark
     @FocusState private var focused: Int?
 
     /// The main column narrows while a sidebar takes the left of the panel.
@@ -31,11 +32,12 @@ struct ExtensionFormView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 HStack(alignment: .top, spacing: 0) {
-                    VStack(alignment: .leading, spacing: form.rowSpacing) {
-                        ForEach(screen.groups) { group in
-                            groupView(group)
+                    VStack(alignment: .leading, spacing: rowPitch) {
+                        ForEach(Array(screen.groups.enumerated()), id: \.element.id) { entry in
+                            groupView(entry.element, isFirst: entry.offset == 0)
                         }
                     }
+                    .padding(.leading, screen.sidebar.isEmpty ? 0 : form.mainColumnInset)
                     .padding(.trailing, screen.sidebar.isEmpty ? 0 : metrics.spacing.md)
                     // The hairline rides the main column, so it can never fall short of it.
                     .background(alignment: .trailing) {
@@ -101,18 +103,34 @@ struct ExtensionFormView: View {
 
     /// One section of the main column: its header over its fields, loose fields as they come.
     @ViewBuilder
-    private func groupView(_ group: ExtensionFormGroup) -> some View {
-        VStack(alignment: .leading, spacing: form.rowSpacing) {
+    private func groupView(_ group: ExtensionFormGroup, isFirst: Bool) -> some View {
+        VStack(alignment: .leading, spacing: rowPitch) {
             if let title = group.title, !title.isEmpty {
-                VStack(alignment: .leading, spacing: metrics.spacing.xxs) {
-                    Text(title)
-                        .font(metrics.typography.rowTitle)
-                        .fontWeight(.semibold)
-                        .foregroundStyle(Theme.Colors.textPrimary)
-                    if let subtitle = group.subtitle, !subtitle.isEmpty {
-                        Text(subtitle)
-                            .font(metrics.typography.rowTrailing)
-                            .foregroundStyle(Theme.Colors.textSecondary)
+                VStack(alignment: .leading, spacing: metrics.spacing.sm) {
+                    if !isFirst {
+                        // A hairline as well as air: two sections read apart, not stacked.
+                        Rectangle()
+                            .fill(Theme.Colors.separator)
+                            .frame(maxWidth: .infinity, minHeight: 1, maxHeight: 1)
+                    }
+                    HStack(spacing: metrics.spacing.sm) {
+                        if let icon = group.icon, !icon.isEmpty,
+                            let resolved = ExtensionImage.resolve(
+                                .string(icon), assetsPath: assetsPath, isDark: isDark)
+                        {
+                            ExtensionIconView(resolved: resolved, size: form.sectionIconSize)
+                        }
+                        VStack(alignment: .leading, spacing: metrics.spacing.xxs) {
+                            Text(title)
+                                .font(metrics.typography.rowTitle)
+                                .fontWeight(.semibold)
+                                .foregroundStyle(Theme.Colors.textPrimary)
+                            if let subtitle = group.subtitle, !subtitle.isEmpty {
+                                Text(subtitle)
+                                    .font(metrics.typography.rowTrailing)
+                                    .foregroundStyle(Theme.Colors.textSecondary)
+                            }
+                        }
                     }
                 }
                 .padding(.top, form.sectionTopSpacing)
@@ -121,6 +139,11 @@ struct ExtensionFormView: View {
                 row(field)
             }
         }
+    }
+
+    /// A sidebar form's column is a checklist, so it reads tighter than a labelled form's rows.
+    private var rowPitch: CGFloat {
+        screen.sidebar.isEmpty ? form.rowSpacing : form.checklistRowSpacing
     }
 
     /// `index` is nil for a field nothing lands on — a separator, a description, an accessory.
