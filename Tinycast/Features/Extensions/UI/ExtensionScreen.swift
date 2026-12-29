@@ -44,6 +44,8 @@ struct ExtensionScreen: Equatable {
     let items: [Item]
     /// Fields of a Form, in order.
     let fields: [RenderNode]
+    /// The main column's draw order: loose fields and `Form.Section`s in the order they appear.
+    let groups: [ExtensionFormGroup]
     /// A `Form.Sidebar`'s fields — the right column that draws after `fields`.
     let sidebar: [RenderNode]
     let isLoading: Bool
@@ -78,7 +80,7 @@ struct ExtensionScreen: Equatable {
     }
 
     static let empty = ExtensionScreen(
-        kind: .unsupported(""), root: nil, rows: [], items: [], fields: [], sidebar: [],
+        kind: .unsupported(""), root: nil, rows: [], items: [], fields: [], groups: [], sidebar: [],
         isLoading: false,
         navigationTitle: nil, searchPlaceholder: nil, filtersLocally: false, searchTextHandler: nil,
         selectionHandler: nil, selectedItemID: nil, searchBarAccessory: nil, showsDetail: false,
@@ -150,12 +152,37 @@ struct ExtensionScreen: Equatable {
             self.rows = rows
             self.items = items
             fields = []
+            groups = []
             sidebar = []
 
         case .form:
             let sidebarNode = root.children.first { $0.type == "Form.Sidebar" }
-            sidebar = (sidebarNode?.children ?? []).filter { $0.type.hasPrefix("Form.") }
-            fields = root.children.filter { $0.type.hasPrefix("Form.") && $0.type != "Form.Sidebar" }
+            sidebar = (sidebarNode?.children ?? [])
+                .filter { $0.type.hasPrefix("Form.") && $0.type != "Form.Section" }
+            var groups: [ExtensionFormGroup] = []
+            var loose: [RenderNode] = []
+            func closeLoose() {
+                guard let first = loose.first else { return }
+                groups.append(ExtensionFormGroup(id: first.id, title: nil, subtitle: nil, fields: loose))
+                loose = []
+            }
+            for child in root.children {
+                switch child.type {
+                case "Form.Sidebar":
+                    continue
+                case "Form.Section":
+                    closeLoose()
+                    groups.append(
+                        ExtensionFormGroup(
+                            id: child.id, title: child.string("title"), subtitle: child.string("subtitle"),
+                            fields: child.children.filter { $0.type.hasPrefix("Form.") }))
+                default:
+                    if child.type.hasPrefix("Form.") { loose.append(child) }
+                }
+            }
+            closeLoose()
+            self.groups = groups
+            fields = groups.flatMap { $0.fields }
             rows = []
             // A form's focusable fields are its selectable rows; ↑/↓ and ⇥ walk one order, the main column first.
             var fieldItems: [Item] = []
@@ -169,6 +196,7 @@ struct ExtensionScreen: Equatable {
             rows = []
             items = []
             fields = []
+            groups = []
             sidebar = []
             emptyView = nil
         }
@@ -176,7 +204,7 @@ struct ExtensionScreen: Equatable {
 
     private init(
         kind: Kind, root: RenderNode?, rows: [Row], items: [Item], fields: [RenderNode],
-        sidebar: [RenderNode],
+        groups: [ExtensionFormGroup], sidebar: [RenderNode],
         isLoading: Bool, navigationTitle: String?, searchPlaceholder: String?, filtersLocally: Bool,
         searchTextHandler: String?, selectionHandler: String?, selectedItemID: String?,
         searchBarAccessory: RenderNode?, showsDetail: Bool, screenActions: RenderNode?,
@@ -187,6 +215,7 @@ struct ExtensionScreen: Equatable {
         self.rows = rows
         self.items = items
         self.fields = fields
+        self.groups = groups
         self.sidebar = sidebar
         self.isLoading = isLoading
         self.navigationTitle = navigationTitle
@@ -268,6 +297,15 @@ struct ExtensionScreen: Equatable {
         walk(panel, section: nil, submenuTitle: nil)
         return result
     }
+}
+
+/// One `Form.Section`'s fields with its header, or the loose fields between sections.
+struct ExtensionFormGroup: Equatable, Identifiable {
+    /// The section node's id, or the first loose field's; stable across re-renders.
+    let id: Int
+    let title: String?
+    let subtitle: String?
+    let fields: [RenderNode]
 }
 
 struct ExtensionAction: Equatable, Identifiable {

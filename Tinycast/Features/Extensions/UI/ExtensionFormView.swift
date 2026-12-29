@@ -32,8 +32,8 @@ struct ExtensionFormView: View {
             ScrollView {
                 HStack(alignment: .top, spacing: 0) {
                     VStack(alignment: .leading, spacing: form.rowSpacing) {
-                        ForEach(screen.fields) { field in
-                            row(field)
+                        ForEach(screen.groups) { group in
+                            groupView(group)
                         }
                     }
                     .padding(.trailing, screen.sidebar.isEmpty ? 0 : metrics.spacing.md)
@@ -99,6 +99,30 @@ struct ExtensionFormView: View {
         }
     }
 
+    /// One section of the main column: its header over its fields, loose fields as they come.
+    @ViewBuilder
+    private func groupView(_ group: ExtensionFormGroup) -> some View {
+        VStack(alignment: .leading, spacing: form.rowSpacing) {
+            if let title = group.title, !title.isEmpty {
+                VStack(alignment: .leading, spacing: metrics.spacing.xxs) {
+                    Text(title)
+                        .font(metrics.typography.rowTitle)
+                        .fontWeight(.semibold)
+                        .foregroundStyle(Theme.Colors.textPrimary)
+                    if let subtitle = group.subtitle, !subtitle.isEmpty {
+                        Text(subtitle)
+                            .font(metrics.typography.rowTrailing)
+                            .foregroundStyle(Theme.Colors.textSecondary)
+                    }
+                }
+                .padding(.top, form.sectionTopSpacing)
+            }
+            ForEach(group.fields) { field in
+                row(field)
+            }
+        }
+    }
+
     /// `index` is nil for a field nothing lands on — a separator, a description, an accessory.
     @ViewBuilder
     private func fieldView(_ field: RenderNode, index: Int?) -> some View {
@@ -110,14 +134,13 @@ struct ExtensionFormView: View {
                 .padding(.vertical, form.separatorSpacing)
 
         case "Form.Description":
-            labelled(field, showTitle: field.string("title") != nil) {
-                Text(field.string("text") ?? "")
-                    .font(metrics.typography.rowTrailing)
-                    .foregroundStyle(.secondary)
-                    .textSelection(.enabled)
-                    // Bare text still takes a control's height, so its label sits level.
-                    .padding(.vertical, form.verticalInset)
-                    .frame(minHeight: form.controlHeight, alignment: .leading)
+            if !screen.sidebar.isEmpty, field.string("title") == nil {
+                // Flush left with the checklist, not in a control's slot.
+                descriptionText(field)
+            } else {
+                labelled(field, showTitle: field.string("title") != nil) {
+                    descriptionText(field)
+                }
             }
 
         case "Form.Checkbox":
@@ -138,6 +161,18 @@ struct ExtensionFormView: View {
                 controlView(field, index: index)
             }
         }
+    }
+
+    /// The one text a description draws, whether it sits beside a label or alone.
+    @ViewBuilder
+    private func descriptionText(_ field: RenderNode) -> some View {
+        Text(field.string("text") ?? "")
+            .font(metrics.typography.rowTrailing)
+            .foregroundStyle(.secondary)
+            .textSelection(.enabled)
+            // Bare text still takes a control's height, so its label sits level.
+            .padding(.vertical, form.verticalInset)
+            .frame(minHeight: form.controlHeight, alignment: .leading)
     }
 
     /// One control's view, wherever it is drawn — the sidebar asks for its own width.

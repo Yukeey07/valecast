@@ -334,9 +334,16 @@ screens hold (see [palette.md](palette.md)).
   right), so ↑/↓, ⇥ and `autoFocus` reach the main column first. The column is
   `ExtensionFormMetrics.sidebarWidth` (the `Detail` pane's 240) and each control fills it less its
   inset; the main column restates its centred label/control geometry against the width that
-  remains, and a hairline separates the two. In a sidebar form a `Form.Checkbox` **with no
-  `title`** takes the whole main column for its (wrapping) `label` — the checklist shape, box and
-  text on one wrapped line. Without a `Form.Sidebar` child the form lays out exactly as before.
+  remains, and a hairline separates the two. In a sidebar form a title-less `Form.Checkbox` or
+  `Form.Description` draws flush left across the whole main column — the checklist shape (a wrapped
+  `label` beside its box) rather than a squeezed label column beside floating controls. Without a
+  `Form.Sidebar` child the form lays out exactly as before.
+
+  **`Form.Section` groups a form's fields under a drawn header** (also this fork's). Its children
+  draw under the section's `title` — semibold, flush left — with an optional `subtitle` beneath,
+  and the header takes a little more air than a row so a checklist reads in parts. A section's
+  fields splice into the flat focus order where the section sits; fields outside any section stay
+  loose, exactly as a section-less form draws them.
 
   **Every control is drawn by the feature, none by SwiftUI's stock parts.** `ExtensionFieldChrome`
   is the one rounded surface they all share and `ExtensionFormMetrics` the one place their geometry
@@ -714,7 +721,7 @@ interval floor instead of sixty.
 **Components**: `List` (+ `Item`, `Section`, `EmptyView`, `Item.Detail`, `Dropdown`), `Grid`
 (+ `Item`, `Section`, `EmptyView`, `Dropdown`), `Detail` (+ `Metadata` with `Label`, `Link`, `TagList`,
 `Separator`), `Form` (`TextField`, `PasswordField`, `TextArea`, `Checkbox`, `Dropdown`, `TagPicker`,
-`DatePicker`, `FilePicker`, `Separator`, `Description`, `Sidebar`), `ActionPanel` (+ `Section`, `Submenu`) and
+`DatePicker`, `FilePicker`, `Separator`, `Description`, `Sidebar`, `Section`), `ActionPanel` (+ `Section`, `Submenu`) and
 `Action` with every convenience variant (`CopyToClipboard`, `Paste`, `OpenInBrowser`, `Open`, `OpenWith`,
 `ShowInFinder`, `Trash`, `Push`, `SubmitForm`, `PickDate`). Deprecated aliases (`ActionPanel.Item`,
 `Form.DropdownItem`, `CopyToClipboardAction`, …) are present too: shipped bundles still use them.

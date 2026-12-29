@@ -157,8 +157,10 @@ export default function Command() {
         </Form.Dropdown>
         <Form.Description title="Facts" text="Drawn in the sidebar." />
       </Form.Sidebar>
-      <Form.Checkbox id="one" label="Step one" defaultValue={false} />
-      <Form.Checkbox id="two" label="Step two" defaultValue={true} />
+      <Form.Section title="Steps" subtitle="Two of them">
+        <Form.Checkbox id="one" label="Step one" defaultValue={false} />
+        <Form.Checkbox id="two" label="Step two" defaultValue={true} />
+      </Form.Section>
     </Form>
   );
 }
@@ -1034,9 +1036,16 @@ export async function runFixtures() {
     const form = findNode(tree, "Form");
     const types = form.children.map((child) => child.type);
     check(
-      "the sidebar renders first, fields after",
-      JSON.stringify(types) === JSON.stringify(["Form.Sidebar", "Form.Checkbox", "Form.Checkbox"]),
+      "the sidebar and the section both render",
+      JSON.stringify(types) === JSON.stringify(["Form.Sidebar", "Form.Section"]),
       JSON.stringify(types),
+    );
+    const section = form.children.find((child) => child.type === "Form.Section");
+    check("a section carries its header", section.props.title === "Steps" && section.props.subtitle === "Two of them", JSON.stringify({ title: section.props.title, subtitle: section.props.subtitle }));
+    check(
+      "a section carries its fields in order",
+      JSON.stringify(section.children.map((child) => child.type)) === JSON.stringify(["Form.Checkbox", "Form.Checkbox"]),
+      JSON.stringify(section.children.map((child) => child.type)),
     );
     const sidebar = form.children.find((child) => child.type === "Form.Sidebar");
     const sidebarTypes = sidebar.children.map((child) => child.type);

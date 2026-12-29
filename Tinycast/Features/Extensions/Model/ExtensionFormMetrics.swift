@@ -37,6 +37,8 @@ struct ExtensionFormMetrics {
     var checkboxSize: CGFloat { scaled(14) }
     /// The box drops onto a row's first text line; a wrapped label then reads as a checklist.
     var checkboxFirstLineInset: CGFloat { scaled(2) }
+    /// A section header sits a step further from what precedes it than one row does.
+    var sectionTopSpacing: CGFloat { scaled(10) }
     /// The gap between one labelled row and the next, tuned by eye rather than derived.
     var rowSpacing: CGFloat { scaled(18) }
     /// The gap a separator adds on each side, so a group reads apart from the one before it.
