@@ -399,7 +399,8 @@ struct SettingsFilterField: View {
     }
 }
 
-private struct AliasTextField: NSViewRepresentable {
+/// The persistent AppKit field behind an alias box, shared by every pane that offers one.
+struct AliasTextField: NSViewRepresentable {
     @Binding var text: String
     @Binding var focused: Bool
     let onCancel: () -> Void

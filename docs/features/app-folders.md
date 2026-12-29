@@ -5,19 +5,22 @@ the apps the folder holds, in the order the folder holds them — no ranking, no
 
 ## Settings → App Folders
 
+The pane is the Applications pane's shape: one line per folder, carrying the same controls an app row
+carries, in the same order.
+
 - **New Folder** adds a folder, already named `New Folder` (then `New Folder 2`, …). It answers to
   nothing until it is given an alias.
-- **Name** is the folder's label in Settings. It is never a query.
-- **Alias** is what the launcher answers to. Both are committed as typed; the store trims them, and an
-  alias another folder already has is left to the folder that had it first — two folders never answer
-  to one query. A folder with no alias shows a warning row instead of quietly doing nothing.
-- **Add App…** opens the same picker the other panes use. Apps are stored by **bundle ID**, so a folder
-  survives the app being moved or renamed on disk.
-- **Add File Folder…** points the folder at a folder on disk; see below.
-- Each app row carries **↑ / ↓** to move it within the folder and **−** to remove it. A file folder row
-  carries a magnifier (reveal in Finder) and **−**.
-- The trash button beside the name deletes the folder. Deleting a folder never touches the apps or the
-  folders on disk it pointed at.
+- Each line holds the folder's **icon**, its **name**, the **alias box** (the same box an app's alias
+  uses — ↵ or focus landing elsewhere commits it, `⌘A`/clear empties it), the **shortcut recorder**
+  (the same recorder as any other launcher row; the shortcut brings the palette up on the folder's
+  page), the **"Show in search" checkbox** (an unchecked folder answers to nothing in the launcher and
+  its alias box greys out), and the **trash** that deletes it.
+- A folder with no alias says so in place of its line's subtitle.
+- The folder's **contents are folded away** under its line: unfold to see the apps picked for it (↑/↓
+  to reorder, − to remove), the file folders it reads (magnifier to reveal, − to remove), and the
+  **Add → App… / File Folder…** controls. Folders open folded, so the pane reads as one line each.
+- Name is a label only, and it is edited by unfolding — the line shows the name, the alias is what the
+  launcher answers to. Deleting a folder never touches the apps or the folders on disk it pointed at.
 
 ## File folders
 

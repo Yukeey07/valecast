@@ -31,6 +31,7 @@ final class HotKeyManager {
     var onEnterRoom: ((UUID) -> Void)?
     var onRunCustomWindowSize: ((UUID) -> Void)?
     var onOpenQuicklink: ((UUID) -> Void)?
+    var onOpenFolder: ((UUID) -> Void)?
     var onRunQuickAction: ((UUID) -> Void)?
     var onRunAppleShortcut: ((UUID) -> Void)?
     var onExpandSnippet: ((StoredSnippet.ID) -> Void)?
@@ -108,6 +109,7 @@ final class HotKeyManager {
     private let boundCustomWindowSizeKey = "boundCustomWindowSizeIDs"
     private let boundAppleShortcutKey = "boundAppleShortcutIDs"
     private let boundSnippetKey = "boundSnippetIDs"
+    private let boundFolderKey = "boundFolderIDs"
     private let boundExtensionCommandKey = "boundExtensionCommandEntryIDs"
 
     init(
@@ -291,6 +293,8 @@ final class HotKeyManager {
             index(id, bound: binding != nil, key: boundAppleShortcutKey)
         case .snippet(let id):
             index(id, bound: binding != nil, key: boundSnippetKey)
+        case .folder(let id):
+            index(id, bound: binding != nil, key: boundFolderKey)
         case .extensionCommand(let entryID):
             index(entryID, bound: binding != nil, key: boundExtensionCommandKey)
         case .togglePalette, .dictation, .command, .systemAction, .windowCommand:
@@ -472,6 +476,8 @@ final class HotKeyManager {
             return displayName?(action) ?? String(localized: "Apple Shortcut")
         case .snippet:
             return displayName?(action) ?? String(localized: "Snippet")
+        case .folder:
+            return displayName?(action) ?? String(localized: "Folder")
         case .extensionCommand:
             return displayName?(action) ?? String(localized: "Extension Command")
         }
@@ -531,6 +537,7 @@ final class HotKeyManager {
         case .quickAction(let id): onRunQuickAction?(id)
         case .appleShortcut(let id): onRunAppleShortcut?(id)
         case .snippet(let id): onExpandSnippet?(id)
+        case .folder(let id): onOpenFolder?(id)
         case .extensionCommand(let entryID): onRunExtensionCommand?(entryID)
         }
     }

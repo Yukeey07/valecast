@@ -26,6 +26,8 @@ extension HotKeyAction {
             self = .appleShortcut(id: id)
         } else if let id = StoredSnippet.id(fromEntryID: entryID) {
             self = .snippet(id: id)
+        } else if let id = AppFolder.id(fromEntryID: entryID) {
+            self = .folder(id: id)
         } else {
             return nil
         }
@@ -45,6 +47,7 @@ extension HotKeyAction {
         case .quicklink(let id): Quicklink.entryIDPrefix + id.uuidString.lowercased()
         case .appleShortcut(let id): AppleShortcut.entryID(for: id)
         case .snippet(let id): StoredSnippet.entryIDPrefix + id
+        case .folder(let id): AppFolder.entryID(id)
         case .togglePalette, .dictation, .app, .settingsPane, .extensionCommand: nil
         }
     }

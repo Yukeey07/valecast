@@ -416,6 +416,7 @@ final class AppCore {
             hotKeys.onDictationReleased = { [weak self] in self?.dictationCoordinator.released() }
             hotKeys.onDictationCancelled = { [weak self] in self?.dictationCoordinator.cancel() }
             hotKeys.onRunCommand = { [weak self] id in self?.launcherCoordinator.runCommand(id) }
+            hotKeys.onOpenFolder = { [weak self] id in self?.openFolderFromShortcut(id: id) }
             hotKeys.onRunCustomCommand = { [weak self] id in
                 self?.customCommandCoordinator.runCustomCommand(id: id)
             }
@@ -609,6 +610,13 @@ final class AppCore {
         }
     }
 
+    /// A folder's shortcut: the palette comes up on that folder's page, like the folder row does.
+    func openFolderFromShortcut(id: UUID) {
+        guard let folder = appFolders.folder(id: id) else { return }
+        palette.openFolder = folder
+        paletteCoordinator.showPalette(mode: .folder)
+    }
+
     func allowsHotKeyAction(_ action: HotKeyAction) -> Bool {
         guard visibility.allowsHotKey(action) else { return false }
         // A disabled feature drops its commands from the launcher; their shortcuts go too.
@@ -625,6 +633,7 @@ final class AppCore {
         case .quickAction: return settings.quickActionsEnabled
         case .quicklink(let id):
             return settings.quicklinksEnabled && quicklinks.quicklink(id: id)?.isEnabled == true
+        case .folder: return true
         case .appleShortcut: return settings.appleShortcutsEnabled
         case .extensionCommand: return settings.extensionsEnabled
         case .togglePalette, .app, .settingsPane, .systemAction: return true
@@ -643,6 +652,8 @@ final class AppCore {
             return customCommands.command(id: id)?.name
         case .quicklink(let id):
             return quicklinks.quicklink(id: id)?.name
+        case .folder(let id):
+            return appFolders.folder(id: id).map { $0.name.isEmpty ? $0.alias : $0.name }
         case .quickAction(let id):
             return customQuickActions.action(id: id)?.name
         case .windowLayout(let id):

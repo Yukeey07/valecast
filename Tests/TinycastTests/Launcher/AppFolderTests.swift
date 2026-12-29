@@ -103,6 +103,15 @@ import Testing
         #expect(AppFolder.id(fromEntryID: "folder:not-a-uuid") == nil)
     }
 
+    /// A folder's row names its shortcut, and the shortcut finds the folder again.
+    @Test func aFolderRowNamesItsShortcut() {
+        let folder = AppFolder(name: "Dev tools", alias: "dev")
+        let action = HotKeyAction(entryID: AppFolder.entryID(folder.id))
+        #expect(action == .folder(id: folder.id))
+        #expect(action?.entryID == AppFolder.entryID(folder.id))
+        #expect(action?.defaultsKey == "hotkey.folder." + folder.id.uuidString.lowercased())
+    }
+
     /// A folder stored before aliases existed answered to its name: it keeps working, under that alias.
     @Test func aFolderStoredBeforeAliasesAnsweredToItsName() throws {
         let legacy = Data(

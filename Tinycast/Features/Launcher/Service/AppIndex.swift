@@ -183,8 +183,10 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case .command, .quickAction, .customCommand, .systemAction, .windowCommand, .windowLayout,
             .windowRoom, .quicklink, .appleShortcut, .snippet:
             return HotKeyAction(entryID: id)
-        case .extensionCommand, .meeting, .folder:
+        case .extensionCommand, .meeting:
             return nil
+        case .folder:
+            return HotKeyAction(entryID: id)
         }
     }
 
@@ -779,9 +781,11 @@ final class AppIndex {
             showsSuggestions: showsSuggestions, minute: Int(usage.now.timeIntervalSince1970 / 60))
         return resultsMemo.value(for: key) {
             // A folder answers its own alias whole: the query is the folder, so it answers with the
-            // folder itself and ↵ opens its window.
+            // folder itself and ↵ opens its page. Unchecked in Settings, it answers nothing.
             if let folder = folders.folder(answering: q) {
-                return Results(entries: [folderEntry(folder, visibility: visibility)], matchCount: 1)
+                let entry = folderEntry(folder, visibility: visibility)
+                guard visibility.isItemVisible(entry) else { return Results() }
+                return Results(entries: [entry], matchCount: 1)
             }
             // Filtering stays downstream of `matches` so that memo is never keyed on hidden state.
             let matched = searchResults(q)

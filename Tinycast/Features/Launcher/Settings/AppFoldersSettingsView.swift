@@ -1,118 +1,209 @@
 import AppKit
 import SwiftUI
 
-/// Launcher folders: a name, the alias the launcher answers to, and the apps the folder lists.
+/// Launcher folders, set up the way the Applications pane sets up an app: one line per folder carrying
+/// its alias, its shortcut and the checkbox that hides it, with the folder's contents folded away.
 struct AppFoldersSettingsView: View {
     @Environment(FolderStore.self) private var store
+    @State private var expanded: Set<UUID> = []
 
     var body: some View {
         Form {
             let folders = store.folders
-            if folders.isEmpty {
-                Section {
+            Section {
+                if folders.isEmpty {
                     Text("No folders yet. A folder is an alias that lists the apps you put in it.")
                         .foregroundStyle(.secondary)
                         .frame(maxWidth: .infinity, alignment: .center)
                 }
-            }
-            ForEach(folders) { folder in
-                Section {
-                    FolderTextRow(
-                        title: String(localized: "Name"),
-                        subtitle: String(localized: "What this folder is called here"),
-                        placeholder: String(localized: "Name"), value: folder.name,
-                        set: { store.setName(folder.id, to: $0) })
-                    FolderTextRow(
-                        title: String(localized: "Alias"),
-                        subtitle: String(
-                            localized: "Type this in the launcher to list the folder's apps"),
-                        placeholder: String(localized: "Alias"), value: folder.alias, monospaced: true,
-                        set: { store.setAlias(folder.id, to: $0) })
-                    if folder.alias.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty {
-                        SettingsRow(title: "No alias yet") {
-                            Image(systemName: "exclamationmark.triangle.fill")
-                                .foregroundStyle(.orange)
-                        } trailing: {
-                            Text("Type one to reach this folder in the launcher")
-                                .font(.caption)
-                                .foregroundStyle(.secondary)
-                        }
+                ForEach(folders) { folder in
+                    DisclosureGroup(isExpanded: expansion(folder.id)) {
+                        FolderContentsRows(folder: folder)
+                    } label: {
+                        LauncherFolderRow(folder: folder)
                     }
-                    ForEach(folder.apps, id: \.self) { bundleID in
-                        FolderAppRow(folder: folder, bundleID: bundleID)
-                    }
-                    ForEach(folder.folders, id: \.self) { path in
-                        FolderSourceRow(folder: folder, path: path)
-                    }
-                    FolderAddRow(folder: folder)
-                } header: {
-                    Text(folder.name.isEmpty ? String(localized: "Untitled Folder") : folder.name)
-                } footer: {
-                    FolderFooter(folder: folder)
                 }
-            }
-            Section {
                 Button {
                     store.add()
                 } label: {
                     Label("New Folder", systemImage: "plus")
                 }
+            } header: {
+                SettingsSectionHeader(SettingsAnchor.appFoldersFolders)
+            } footer: {
+                Text("Type a folder's alias in the launcher to open its page.")
             }
         }
         .formStyle(.grouped)
         .releasesFocusOnOutsideClick()
     }
-}
 
-/// One line of a folder's footer: what to type, and what the folder is holding.
-private struct FolderFooter: View {
-    let folder: AppFolder
-
-    var body: some View {
-        let alias = folder.alias.trimmingCharacters(in: .whitespacesAndNewlines)
-        let folders = folder.folders.count
-        VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
-            if !alias.isEmpty {
-                Text("Type “\(alias)” in the launcher to list these apps.")
-            }
-            if folders > 0 {
-                Text(
-                    folders == 1
-                        ? "The apps and Finder aliases in that folder are listed too."
-                        : "The apps and Finder aliases in those folders are listed too.")
-            }
-            if folder.apps.isEmpty, folders == 0 {
-                Text("Nothing in this folder yet.")
-            }
-        }
-        .font(.caption)
-        .foregroundStyle(.secondary)
+    /// Folders open folded, so the pane reads as one line each until a folder is asked about.
+    private func expansion(_ id: UUID) -> Binding<Bool> {
+        Binding(
+            get: { expanded.contains(id) },
+            set: { open in
+                if open {
+                    expanded.insert(id)
+                } else {
+                    expanded.remove(id)
+                }
+            })
     }
 }
 
-/// A text row whose value is committed as typed, the way an alias always has been.
-private struct FolderTextRow: View {
-    let title: String
-    let subtitle: String
-    let placeholder: String
-    let value: String
-    var monospaced = false
-    let set: (String) -> Void
+/// One folder's line: the launcher's own row — icon, name, alias, shortcut, "show in search" — with
+/// the trash that removes it. Every control on it is the one the Applications pane uses.
+private struct LauncherFolderRow: View {
+    let folder: AppFolder
+
+    @Environment(FolderStore.self) private var store
+    @Environment(AppIndex.self) private var appIndex
+    @Environment(VisibilityStore.self) private var visibility
+
+    /// The folder as the launcher's row: what the icon, the visibility store and the shortcut key on.
+    private var entry: AppEntry { appIndex.folderEntry(folder, visibility: visibility) }
+
+    private var title: String { folder.name.isEmpty ? folder.alias : folder.name }
+
+    private var subtitle: String {
+        folder.alias.trimmingCharacters(in: .whitespacesAndNewlines).isEmpty
+            ? String(localized: "Add an alias to open it from the launcher")
+            : entry.subtitle ?? ""
+    }
 
     var body: some View {
         SettingsRow(title: title, subtitle: subtitle) {
-            EmptyView()
+            AppIconView(app: entry)
+                .frame(width: SettingsListMetrics.iconSize, height: SettingsListMetrics.iconSize)
         } trailing: {
-            TextField(placeholder, text: binding)
-                .textFieldStyle(.roundedBorder)
-                .font(monospaced ? .body.monospaced() : .body)
-                .frame(width: 180)
-                .accessibilityLabel(Text(title))
+            FolderAliasField(folder: folder)
+                .settingsEnabled(visibility.isItemVisible(entry))
+            if let action = entry.hotKeyAction {
+                ShortcutRecorder(action: action)
+            }
+            LauncherVisibilityToggle(entry: entry)
+            Button(role: .destructive) {
+                store.remove(folder.id)
+            } label: {
+                Image(systemName: "trash")
+            }
+            .buttonStyle(.borderless)
+            .accessibilityLabel("Delete \(title)")
         }
     }
+}
 
-    private var binding: Binding<String> {
-        Binding(get: { value }, set: set)
+/// `AliasField` for a launcher folder: the same box and the same commit rules, its own store.
+private struct FolderAliasField: View {
+    let folder: AppFolder
+
+    @Environment(FolderStore.self) private var store
+    @State private var draft = ""
+    @State private var focused = false
+
+    var body: some View {
+        let shape = RoundedRectangle(cornerRadius: Theme.Radius.menu, style: .continuous)
+        HStack(spacing: Theme.Spacing.xs) {
+            ZStack(alignment: .leading) {
+                if draft.isEmpty {
+                    Text("Add Alias")
+                        .font(Theme.Typography.keyCap)
+                        .foregroundStyle(Theme.Colors.textSecondary)
+                        .allowsHitTesting(false)
+                        .accessibilityHidden(true)
+                }
+                AliasTextField(text: $draft, focused: $focused, onCancel: revert)
+                    .focusEffectDisabled()
+                    // The pane's `releasesFocusOnOutsideClick` resigns; this catches it landing.
+                    .onChange(of: focused) { _, now in
+                        if !now { commit() }
+                    }
+            }
+            if !draft.isEmpty {
+                Button(action: clear) {
+                    Image(systemName: "xmark.circle.fill")
+                        .font(.system(size: 11))
+                        .foregroundStyle(.tertiary)
+                }
+                .buttonStyle(.plain)
+                .accessibilityLabel("Clear alias for \(folder.name)")
+            }
+        }
+        .onAppear { draft = folder.alias }
+        // A backup import, another process or an edit elsewhere moves the folder out from under us.
+        .onChange(of: store.revision) { _, _ in
+            if !focused { draft = folder.alias }
+        }
+        .padding(.horizontal, Theme.Spacing.sm + 1)
+        .frame(width: Theme.Size.shortcutRecorder, height: 24)
+        .background(shape.fill(Theme.Colors.cardFill))
+        .overlay(shape.strokeBorder(Theme.Colors.cardStroke, lineWidth: 1))
+        .clipShape(shape)
+        .accessibilityLabel("Alias for \(folder.name)")
+    }
+
+    /// The one commit path — ↵ or focus landing elsewhere.
+    private func commit() {
+        store.setAlias(folder.id, to: draft)
+        draft = store.folder(id: folder.id)?.alias ?? ""
+    }
+
+    private func revert() {
+        draft = store.folder(id: folder.id)?.alias ?? ""
+        focused = false
+    }
+
+    private func clear() {
+        draft = ""
+        commit()
+    }
+}
+
+/// What a folder holds, under its line: the apps picked for it, the file folders it reads, and the
+/// controls that add either.
+private struct FolderContentsRows: View {
+    let folder: AppFolder
+
+    @Environment(FolderStore.self) private var store
+
+    /// Read back from the store: the row above was handed a snapshot of it.
+    private var current: AppFolder { store.folder(id: folder.id) ?? folder }
+
+    var body: some View {
+        let folder = current
+        FolderNameRow(folder: folder)
+        ForEach(folder.apps, id: \.self) { bundleID in
+            FolderAppRow(folder: folder, bundleID: bundleID)
+        }
+        ForEach(folder.folders, id: \.self) { path in
+            FolderSourceRow(folder: folder, path: path)
+        }
+        FolderAddRow(folder: folder)
+    }
+}
+
+/// The folder's label here — a name, never a query; what the launcher answers to is the alias.
+private struct FolderNameRow: View {
+    let folder: AppFolder
+
+    @Environment(FolderStore.self) private var store
+    @State private var draft = ""
+
+    var body: some View {
+        SettingsRow(title: "Name", subtitle: "What this folder is called here") {
+            EmptyView()
+        } trailing: {
+            TextField("Name", text: $draft)
+                .textFieldStyle(.roundedBorder)
+                .frame(width: 180)
+                .accessibilityLabel("Folder name")
+                .onAppear { draft = folder.name }
+                .onSubmit { store.setName(folder.id, to: draft) }
+                .onChange(of: store.revision) { _, _ in
+                    draft = store.folder(id: folder.id)?.name ?? ""
+                }
+        }
     }
 }
 

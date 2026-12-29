@@ -18,6 +18,8 @@ enum HotKeyAction: Codable, Hashable, Sendable {
     case quickAction(id: UUID)
     case appleShortcut(id: UUID)
     case snippet(id: StoredSnippet.ID)
+    /// A launcher folder's page, opened from its shortcut or from the launcher's folder row.
+    case folder(id: UUID)
     /// Keyed by `AppEntry.id`, which is what survives a reinstall of the extension.
     case extensionCommand(entryID: String)
 
@@ -40,6 +42,7 @@ enum HotKeyAction: Codable, Hashable, Sendable {
         case .quickAction(let id): "hotkey.quickAction." + id.uuidString.lowercased()
         case .appleShortcut(let id): "hotkey.appleShortcut." + id.uuidString.lowercased()
         case .snippet(let id): "hotkey.snippet." + id
+        case .folder(let id): "hotkey.folder." + id.uuidString.lowercased()
         case .extensionCommand(let entryID): "hotkey.extensionCommand." + entryID
         }
     }
