@@ -241,8 +241,8 @@ struct AppInstallationTests {
         #expect(indexed.name == "SystemLanguageFixture")
     }
 
-    /// A folder is a query: typing its whole alias lists exactly the apps it holds, in its order.
-    @Test func aFolderAliasListsExactlyTheAppsItHolds() async throws {
+    /// A folder is a query: typing its whole alias answers with the folder, whose window holds the apps.
+    @Test func aFolderAliasAnswersWithTheFolderItself() async throws {
         let launcher = try Launcher()
         let xcode = launcher.root.appending(path: "Xcode.app", directoryHint: .isDirectory)
         let rider = launcher.root.appending(path: "Rider.app", directoryHint: .isDirectory)
@@ -258,16 +258,26 @@ struct AppInstallationTests {
         launcher.folders.add("com.example.xcode", to: folder.id)
 
         let results = launcher.results("dev")
-        #expect(results.entries.map(\.bundleID) == ["com.example.rider", "com.example.xcode"])
-        #expect(results.matchCount == 2)
+        #expect(results.entries.count == 1, "the alias answers with the folder, not with its apps")
+        let row = try #require(results.entries.first)
+        #expect(row.kind == .folder)
+        #expect(row.name == "Dev tools")
+        #expect(row.subtitle == "2 apps")
+        #expect(AppFolder.id(fromEntryID: row.id) == folder.id, "the row points back at the folder")
+
+        let items = launcher.index.items(
+            in: try #require(launcher.folders.folder(id: folder.id)), visibility: launcher.visibility)
+        #expect(
+            items.map(\.bundleID) == ["com.example.rider", "com.example.xcode"],
+            "the folder's window lists them in the folder's order")
 
         // The name is a label, not a query; a prefix is an ordinary search.
-        #expect(!launcher.results("Dev tools").entries.contains { $0.bundleID == "com.example.xcode" })
+        #expect(!launcher.results("Dev tools").entries.contains { $0.kind == .folder })
 
-        // Changing the alias moves the query with it, and the old one is an ordinary search again.
+        // Changing the alias moves the query with it, and the old one stops answering.
         launcher.folders.setAlias(folder.id, to: "tools")
-        #expect(launcher.results("tools").entries.map(\.bundleID) == ["com.example.rider", "com.example.xcode"])
-        #expect(!launcher.results("dev").entries.contains { $0.bundleID == "com.example.xcode" })
+        #expect(launcher.results("tools").entries.first?.kind == .folder)
+        #expect(!launcher.results("dev").entries.contains { $0.kind == .folder })
     }
 
     /// A file folder in a folder: the apps inside it join the list, indexed or not.
@@ -293,7 +303,9 @@ struct AppInstallationTests {
         launcher.folders.setAlias(folder.id, to: "dev")
         launcher.folders.addFolder(inside.path, to: folder.id)
 
-        let names = launcher.results("dev").entries.map(\.name)
+        let names = launcher.index.items(
+            in: try #require(launcher.folders.folder(id: folder.id)), visibility: launcher.visibility
+        ).map(\.name)
         #expect(names.contains("Indexed"), "the scanned app comes from the index")
         #expect(names.contains("Unscanned"), "an app outside the search scopes still opens")
         #expect(names.filter { $0 == "Indexed" }.count == 1, "the link and the app it points at are one row")

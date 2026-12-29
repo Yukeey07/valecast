@@ -38,11 +38,28 @@ hidden in **Settings → Applications** stays hidden inside a folder too.
 ## In the launcher
 
 The query must be the **whole alias**, case- and whitespace-insensitively (`dev`, ` DEV `). A prefix
-(`de`) is an ordinary search — folders never hijack a partial query. A folder whose rows are all hidden
-shows the ordinary no-results state.
+(`de`) is an ordinary search — folders never hijack a partial query. The alias answers with **the
+folder itself**: one row, `folder.fill` icon, the folder's name and its app count. Nothing else in the
+results is offered, and the name is never a query.
 
 Folders are separate from the per-entry **aliases** (Settings → Applications): an entry alias renames
 one app for search, a folder gathers many apps under an alias of its own. Both can be used at once.
+
+## The folder window
+
+↵ on the folder row — or clicking it — closes the palette and opens the folder's **own window**
+(`AppWindowController`, one window reused, position remembered, Esc closes):
+
+- a grid of the folder's apps, four to a row, each drawn with its real icon;
+- **↑ ↓ ← →** walk the grid, **↵** opens the highlighted app and closes the window, a click opens the
+  app it is on, hover moves the highlight;
+- the header names the folder, counts its apps and repeats the alias, and the footer spells out
+  `↵ Open · Esc Close`;
+- the rows are read **when the window opens**, so a file folder's contents are as they are now rather
+  than as they were when it was added.
+
+The window is a launcher surface, not a Finder replacement: it lists apps and opens them. An empty
+folder opens and says so.
 
 ## Storage, sync and backup
 
@@ -59,10 +76,13 @@ the launcher's configuration.
 
 `AppFolderTests` covers the alias rule (whole alias, trimmed, case-insensitive; the name is not a
 query), folders dropped for having no alias or a repeated one, ordering, duplicate adds, the move
-bounds, the cross-process re-read, the store round trip, and what a file folder offers (apps only, by
-name, symlinks resolved, hidden files and plain files skipped).
+bounds, the cross-process re-read, the store round trip, the row-id round trip, and what a file folder
+offers (apps only, by name, symlinks resolved, hidden files and plain files skipped).
 
 `AppInstallationTests` runs the real index over scratch `.app` fixtures:
-`aFolderAliasListsExactlyTheAppsItHolds` (the folder's order, the name ignored, the alias change
-moving the query) and `aFileFolderInsideAFolderContributesItsApps` (an indexed app, an app outside the
-search scopes, and a link to an app that is already listed — one row each).
+`aFolderAliasAnswersWithTheFolderItself` (one folder row, its name and count, the row pointing back at
+the folder, `items(in:)` in the folder's order, the name ignored, the alias change moving the query)
+and `aFileFolderInsideAFolderContributesItsApps` (an indexed app, an app outside the search scopes, and
+a link to an app that is already listed — one row each).
+
+The window's own view is not unit-tested: everything it decides comes from `items(in:)`, which is.

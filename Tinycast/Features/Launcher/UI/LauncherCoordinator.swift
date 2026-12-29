@@ -65,6 +65,14 @@ final class LauncherCoordinator {
     func launch(
         _ app: AppEntry, searchQuery: String? = nil, arguments: [String: String] = [:]
     ) {
+        // A folder row opens the folder's own window; nothing else about a launch applies to it.
+        if app.kind == .folder {
+            guard let id = AppFolder.id(fromEntryID: app.id), let folder = core.appFolders.folder(id: id)
+            else { return }
+            paletteCoordinator.hidePalette(restoreFocus: false)
+            core.folderWindows.show(folder)
+            return
+        }
         // A category word is no search for the row: learning it would rank the row under "s".
         if !CommandCatalog.isQueryDriven(app) {
             let term = searchQuery.flatMap {
@@ -157,7 +165,7 @@ final class LauncherCoordinator {
             guard let snippetID = StoredSnippet.id(fromEntryID: app.id) else { return }
             snippetCoordinator.expandSnippet(id: snippetID, target: previous)
         case .command, .quickAction, .customCommand, .systemAction, .windowCommand, .windowLayout,
-            .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .meeting:
+            .windowRoom, .quicklink, .appleShortcut, .extensionCommand, .meeting, .folder:
             break  // handled above
         }
     }

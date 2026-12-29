@@ -95,6 +95,14 @@ import Testing
         if let scratch { scratch.defaults.removePersistentDomain(forName: scratch.name) }
     }
 
+    /// The row a folder answers with points back at the folder, whatever its id is.
+    @Test func aFolderRowIdRoundTrips() {
+        let folder = AppFolder(name: "Dev tools", alias: "dev")
+        #expect(AppFolder.id(fromEntryID: AppFolder.entryID(folder.id)) == folder.id)
+        #expect(AppFolder.id(fromEntryID: "command:open-in-browser") == nil)
+        #expect(AppFolder.id(fromEntryID: "folder:not-a-uuid") == nil)
+    }
+
     /// A folder stored before aliases existed answered to its name: it keeps working, under that alias.
     @Test func aFolderStoredBeforeAliasesAnsweredToItsName() throws {
         let legacy = Data(

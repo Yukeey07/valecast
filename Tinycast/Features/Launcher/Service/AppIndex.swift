@@ -16,6 +16,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case appleShortcut
         case extensionCommand
         case meeting
+        case folder
 
         var descriptor: KindDescriptor {
             switch self {
@@ -91,6 +92,12 @@ struct AppEntry: Identifiable, Hashable, Sendable {
                     label: "Meeting", sectionTitle: "Meetings",
                     openVerb: "Join Meeting", canHideFromSearch: false,
                     canRevealInFinder: false, canDragOut: false, isSymbolIcon: true, rankPriority: 1)
+            case .folder:
+                // The user's own folder: what its alias opens is the folder's window.
+                return KindDescriptor(
+                    label: "Folder", sectionTitle: "Folders", openVerb: "Open Folder",
+                    canHideFromSearch: false, canRevealInFinder: false, canDragOut: false,
+                    isSymbolIcon: true, rankPriority: 2)
             }
         }
     }
@@ -176,7 +183,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case .command, .quickAction, .customCommand, .systemAction, .windowCommand, .windowLayout,
             .windowRoom, .quicklink, .appleShortcut, .snippet:
             return HotKeyAction(entryID: id)
-        case .extensionCommand, .meeting:
+        case .extensionCommand, .meeting, .folder:
             return nil
         }
     }
@@ -222,6 +229,8 @@ struct AppEntry: Identifiable, Hashable, Sendable {
         case .customCommand:
             return .tile(symbol: symbolName ?? CustomCommand.sfSymbol, tint: SettingsTab.commands.tint)
         case .meeting: return .tile(symbol: symbolName ?? "video.fill", tint: SettingsTab.calendar.tint)
+        case .folder:
+            return .tile(symbol: "folder.fill", tint: SettingsTab.appFolders.tint)
         case .application, .systemSettings, .appleShortcut, .extensionCommand:
             return .symbol(symbolName ?? "questionmark")
         }
@@ -769,11 +778,10 @@ final class AppIndex {
             favoritesRevision: favorites.revision, hotKeysRevision: hotKeys.revision,
             showsSuggestions: showsSuggestions, minute: Int(usage.now.timeIntervalSince1970 / 60))
         return resultsMemo.value(for: key) {
-            // A folder answers its own alias whole: the query is the folder, so it lists exactly the
-            // apps the folder holds, in the order it holds them.
+            // A folder answers its own alias whole: the query is the folder, so it answers with the
+            // folder itself and ↵ opens its window.
             if let folder = folders.folder(answering: q) {
-                let entries = folderEntries(folder, visibility: visibility)
-                return Results(entries: entries, matchCount: entries.count)
+                return Results(entries: [folderEntry(folder, visibility: visibility)], matchCount: 1)
             }
             // Filtering stays downstream of `matches` so that memo is never keyed on hidden state.
             let matched = searchResults(q)
@@ -798,9 +806,21 @@ final class AppIndex {
 
     private var sensitivity: SearchSensitivity { settings?.rootSearchSensitivity ?? .default }
 
+    /// The row a folder's alias answers with: the folder itself, so the launcher shows one row and the
+    /// window it opens holds the apps.
+    func folderEntry(_ folder: AppFolder, visibility: VisibilityStore) -> AppEntry {
+        let count = items(in: folder, visibility: visibility).count
+        return AppEntry(
+            id: AppFolder.entryID(folder.id),
+            name: folder.name.isEmpty ? folder.alias : folder.name,
+            // A folder has no file of its own: nothing reads this — it cannot be revealed or dragged.
+            url: FileManager.default.homeDirectoryForCurrentUser, bundleID: nil, kind: .folder,
+            subtitle: count == 1 ? String(localized: "1 app") : String(localized: "\(count) apps"))
+    }
+
     /// The rows a folder holds: the apps picked for it, then what its file folders offer, deduped by
     /// row and filtered by visibility so a folder never resurrects an app the user hid.
-    private func folderEntries(_ folder: AppFolder, visibility: VisibilityStore) -> [AppEntry] {
+    func items(in folder: AppFolder, visibility: VisibilityStore) -> [AppEntry] {
         var entries: [AppEntry] = []
         var seen = Set<String>()
 

@@ -36,6 +36,15 @@ struct AppFolder: Identifiable, Codable, Equatable, Sendable {
 }
 
 extension AppFolder {
+    /// The row id a folder's launcher entry carries: a folder is not a file, so it names itself.
+    static func entryID(_ id: UUID) -> String { "folder:\(id.uuidString)" }
+
+    static func id(fromEntryID entryID: String) -> UUID? {
+        let prefix = "folder:"
+        guard entryID.hasPrefix(prefix) else { return nil }
+        return UUID(uuidString: String(entryID.dropFirst(prefix.count)))
+    }
+
     /// Folders as the launcher and the pane read them: the alias is what makes a folder reachable, so
     /// one without it is dropped, and an alias another folder already holds is left to the folder that
     /// had it first — "which folder does this query open" is never a coin toss.
