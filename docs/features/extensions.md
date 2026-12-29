@@ -341,6 +341,10 @@ screens hold (see [palette.md](palette.md)).
   `label` beside its box) rather than a squeezed label column beside floating controls. Without a
   `Form.Sidebar` child the form lays out exactly as before.
 
+  **`navigationTitle` is drawn in the palette's own header row** when the screen hides its search
+  field — a form or a detail — so the palette names what it is showing while it shows one thing.
+  A screen that keeps its search field leaves the title to the field's prompt.
+
   **`Form.Tabs` splits a form into tabs** (this fork's too). A `Form.Tab` carries an `id`, a
   `title` and an optional `icon`; the app draws the strip — a pill per tab, the open one filled —
   above the fields and reports a click through the `Form.Tabs` node's own `onChange`, the same

@@ -860,6 +860,16 @@ struct RootPaletteView: View {
             }
             // slot + xl equals a row's icon + lg, so the query starts where the row titles do.
             headerGutter(width: metrics.spacing.xl)
+            // A screen that hides its field names itself here: the palette says what is open.
+            if let title = headerTitle {
+                Text(title)
+                    .font(metrics.typography.rowTitle)
+                    .foregroundStyle(Theme.Colors.textPrimary)
+                    .lineLimit(1)
+                    .truncationMode(.tail)
+                    .frame(maxWidth: .infinity, alignment: .leading)
+                    .accessibilityAddTraits(.isHeader)
+            }
             // One structural position: a field inside a branch loses first responder when it flips.
             headerField
                 .simultaneousGesture(TapGesture().onEnded { resetCompactSelection() })
@@ -976,6 +986,14 @@ struct RootPaletteView: View {
     }
 
     private var hidesSearchField: Bool { !isCollapsed && screen.hidesSearchField }
+
+    /// What the screen calls itself. A screen that hides its field has the room to say it — a form
+    /// or a detail, which is exactly where the palette is showing one thing.
+    private var headerTitle: String? {
+        guard hidesSearchField else { return nil }
+        let title = extensionScreen.navigationTitle ?? ""
+        return title.isEmpty ? nil : title
+    }
 
     /// The field, kept mounted and hidden rather than swapped: a branch would tear its editor down.
     private var headerField: some View {
