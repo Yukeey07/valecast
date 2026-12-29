@@ -16,6 +16,11 @@ struct ExtensionFormMetrics {
     }
     var controlHeight: CGFloat { scaled(28) + scaled(6) }
     var controlCornerRadius: CGFloat { scaled(12) }
+    /// The form sidebar's column, the Detail pane's 240, so the two sidebars read alike.
+    var sidebarWidth: CGFloat { scaled(240) }
+    /// Inset on each side, so a sidebar control fills the column less its inset.
+    var sidebarInset: CGFloat { scaled(12) }
+    var sidebarControlWidth: CGFloat { sidebarWidth - sidebarInset * 2 }
     var focusStrokeWidth: CGFloat { scaled(2) }
 
     /// Fits label beside centred control.

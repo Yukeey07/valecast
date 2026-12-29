@@ -8,6 +8,7 @@ struct ExtensionDateField: View {
     @FocusState.Binding var focus: Int?
     let onChange: (RenderNode, Any) -> Void
     let onSubmit: () -> Void
+    var width: CGFloat? = nil
 
     @State private var open = false
     @State private var query = ""
@@ -119,7 +120,7 @@ struct ExtensionDateField: View {
             Spacer(minLength: metrics.spacing.sm)
             ExtensionDisclosureChevron(open: open, flipped: flipped)
         }
-        .extensionFieldChrome(focused: isFocused, open: open)
+        .extensionFieldChrome(focused: isFocused, open: open, width: width)
         .contentShape(Rectangle())
         .accessibilityElement(children: .ignore)
         .accessibilityLabel(Text(node.string("title") ?? String(localized: "Date")))

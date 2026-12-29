@@ -16,19 +16,41 @@ struct ExtensionFormView: View {
     @Environment(PaletteState.self) private var palette
     @FocusState private var focused: Int?
 
+    /// The main column narrows while a sidebar takes the left of the panel.
+    private var mainColumnWidth: CGFloat {
+        screen.sidebar.isEmpty
+            ? metrics.size.panelWidth
+            : metrics.size.panelWidth - form.sidebarWidth - metrics.spacing.md
+    }
+
     private var labelWidth: CGFloat {
-        form.labelWidth(for: metrics.size.panelWidth, gap: metrics.spacing.md)
+        form.labelWidth(for: mainColumnWidth, gap: metrics.spacing.md)
     }
 
     var body: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                VStack(alignment: .leading, spacing: form.rowSpacing) {
-                    ForEach(screen.fields) { field in
-                        row(field)
+                HStack(alignment: .top, spacing: 0) {
+                    if !screen.sidebar.isEmpty {
+                        sidebarColumn
                     }
+                    VStack(alignment: .leading, spacing: form.rowSpacing) {
+                        ForEach(screen.fields) { field in
+                            row(field)
+                        }
+                    }
+                    .padding(.leading, screen.sidebar.isEmpty ? 0 : metrics.spacing.md)
+                    // The hairline rides the main column, so it can never fall short of it.
+                    .background(alignment: .leading) {
+                        if !screen.sidebar.isEmpty {
+                            Rectangle()
+                                .fill(Theme.Colors.separator)
+                                .frame(width: 1)
+                        }
+                    }
+                    // Centred as a block; the label column and controls keep their own widths.
+                    .frame(maxWidth: .infinity)
                 }
-                // Centred as a block; the label column and controls keep their own widths.
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, form.formVerticalPadding)
                 // Behind the fields, so a press on bare form closes an open list as a menu's does.
@@ -98,69 +120,9 @@ struct ExtensionFormView: View {
                     .frame(minHeight: form.controlHeight, alignment: .leading)
             }
 
-        case "Form.TextField", "Form.PasswordField":
-            labelled(field) {
-                ExtensionTextField(
-                    node: field, secure: field.type == "Form.PasswordField", index: index,
-                    focus: $focused, onChange: onChange, onSubmit: onSubmit)
-            }
-
-        case "Form.TextArea":
-            labelled(field) {
-                ExtensionTextArea(
-                    node: field, index: index, focus: $focused, onChange: onChange,
-                    onSubmit: onSubmit)
-            }
-
         case "Form.Checkbox":
             labelled(field, showTitle: field.string("title") != nil) {
-                ExtensionCheckbox(
-                    node: field, index: index, focus: $focused, onChange: onChange,
-                    onSubmit: onSubmit)
-            }
-
-        case "Form.Dropdown":
-            labelled(field) {
-                ExtensionPickerField(
-                    items: ExtensionPickerItem.items(in: field),
-                    chosen: [field.string("value") ?? ""].filter { !$0.isEmpty },
-                    placeholder: field.string("placeholder") ?? String(localized: "Select…"),
-                    title: field.string("title") ?? String(localized: "Dropdown"),
-                    info: field.string("info"),
-                    error: field.string("error"),
-                    assetsPath: assetsPath,
-                    allowsMultipleSelection: false,
-                    index: index, focus: $focused,
-                    onChange: { onChange(field, $0.first ?? "") }, onSubmit: onSubmit)
-            }
-
-        case "Form.TagPicker":
-            labelled(field) {
-                ExtensionPickerField(
-                    items: ExtensionPickerItem.items(in: field),
-                    chosen: field.array("value").compactMap(\.stringValue),
-                    placeholder: field.string("placeholder") ?? String(localized: "Select…"),
-                    title: field.string("title") ?? String(localized: "Tags"),
-                    info: field.string("info"),
-                    error: field.string("error"),
-                    assetsPath: assetsPath,
-                    allowsMultipleSelection: true,
-                    index: index, focus: $focused,
-                    onChange: { onChange(field, $0) }, onSubmit: onSubmit)
-            }
-
-        case "Form.DatePicker":
-            labelled(field) {
-                ExtensionDateField(
-                    node: field, index: index, focus: $focused, onChange: onChange,
-                    onSubmit: onSubmit)
-            }
-
-        case "Form.FilePicker":
-            labelled(field) {
-                ExtensionFilePicker(
-                    node: field, index: index, focus: $focused, onChange: onChange,
-                    onSubmit: onSubmit)
+                controlView(field, index: index)
             }
 
         case "Form.LinkAccessory":
@@ -168,11 +130,142 @@ struct ExtensionFormView: View {
 
         default:
             labelled(field) {
-                Text("\(field.type) isn't supported yet")
-                    .font(metrics.typography.rowTrailing)
-                    .foregroundStyle(.secondary)
+                controlView(field, index: index)
             }
         }
+    }
+
+    /// One control's view, wherever it is drawn — the sidebar asks for its own width.
+    @ViewBuilder
+    private func controlView(_ field: RenderNode, index: Int?, width: CGFloat? = nil) -> some View {
+        switch field.type {
+        case "Form.TextField", "Form.PasswordField":
+            ExtensionTextField(
+                node: field, secure: field.type == "Form.PasswordField", index: index,
+                focus: $focused, onChange: onChange, onSubmit: onSubmit, width: width)
+
+        case "Form.TextArea":
+            ExtensionTextArea(
+                node: field, index: index, focus: $focused, onChange: onChange,
+                onSubmit: onSubmit, width: width)
+
+        case "Form.Checkbox":
+            ExtensionCheckbox(
+                node: field, index: index, focus: $focused, onChange: onChange,
+                onSubmit: onSubmit, width: width)
+
+        case "Form.Dropdown":
+            ExtensionPickerField(
+                items: ExtensionPickerItem.items(in: field),
+                chosen: [field.string("value") ?? ""].filter { !$0.isEmpty },
+                placeholder: field.string("placeholder") ?? String(localized: "Select…"),
+                title: field.string("title") ?? String(localized: "Dropdown"),
+                info: field.string("info"),
+                error: field.string("error"),
+                assetsPath: assetsPath,
+                allowsMultipleSelection: false,
+                index: index, focus: $focused,
+                onChange: { onChange(field, $0.first ?? "") }, onSubmit: onSubmit, width: width)
+
+        case "Form.TagPicker":
+            ExtensionPickerField(
+                items: ExtensionPickerItem.items(in: field),
+                chosen: field.array("value").compactMap(\.stringValue),
+                placeholder: field.string("placeholder") ?? String(localized: "Select…"),
+                title: field.string("title") ?? String(localized: "Tags"),
+                info: field.string("info"),
+                error: field.string("error"),
+                assetsPath: assetsPath,
+                allowsMultipleSelection: true,
+                index: index, focus: $focused,
+                onChange: { onChange(field, $0) }, onSubmit: onSubmit, width: width)
+
+        case "Form.DatePicker":
+            ExtensionDateField(
+                node: field, index: index, focus: $focused, onChange: onChange,
+                onSubmit: onSubmit, width: width)
+
+        case "Form.FilePicker":
+            ExtensionFilePicker(
+                node: field, index: index, focus: $focused, onChange: onChange,
+                onSubmit: onSubmit, width: width)
+
+        default:
+            Text("\(field.type) isn't supported yet")
+                .font(metrics.typography.rowTrailing)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    /// The sidebar: its own controls and facts, one column left of the fields.
+    private var sidebarColumn: some View {
+        VStack(alignment: .leading, spacing: form.rowSpacing) {
+            ForEach(screen.sidebar) { field in
+                sidebarRow(field)
+            }
+        }
+        .padding(.horizontal, form.sidebarInset)
+        .frame(width: form.sidebarWidth, alignment: .topLeading)
+    }
+
+    @ViewBuilder
+    private func sidebarRow(_ field: RenderNode) -> some View {
+        if let item = screen.focusItem(for: field) {
+            sidebarFieldView(field, index: item.index)
+                .id(item.id)
+                .selectionFrame(item.index == selection)
+        } else {
+            sidebarFieldView(field, index: nil)
+        }
+    }
+
+    /// A sidebar row stacks its title over the control: the column is too narrow for a label.
+    @ViewBuilder
+    private func sidebarFieldView(_ field: RenderNode, index: Int?) -> some View {
+        switch field.type {
+        case "Form.Separator":
+            Rectangle()
+                .fill(Theme.Colors.separator)
+                .frame(maxWidth: .infinity, minHeight: 1, maxHeight: 1)
+                .padding(.vertical, form.separatorSpacing)
+
+        case "Form.LinkAccessory":
+            EmptyView()
+
+        case "Form.Description":
+            sidebarStack(field) {
+                Text(field.string("text") ?? "")
+                    .font(metrics.typography.rowTrailing)
+                    .foregroundStyle(.secondary)
+                    .textSelection(.enabled)
+            }
+
+        default:
+            sidebarStack(field) {
+                controlView(field, index: index, width: form.sidebarControlWidth)
+            }
+        }
+    }
+
+    /// A sidebar field's title, content, and any error under both.
+    @ViewBuilder
+    private func sidebarStack<Content: View>(
+        _ field: RenderNode, @ViewBuilder content: () -> Content
+    ) -> some View {
+        VStack(alignment: .leading, spacing: metrics.spacing.xs) {
+            if let title = field.string("title"), !title.isEmpty {
+                Text(title)
+                    .font(metrics.typography.rowTrailing)
+                    .foregroundStyle(Theme.Colors.textSecondary)
+            }
+            content()
+            if let error = field.string("error"), !error.isEmpty {
+                Text(error)
+                    .font(metrics.typography.rowTrailing)
+                    .foregroundStyle(.red)
+            }
+        }
+        .frame(width: form.sidebarControlWidth, alignment: .leading)
     }
 
     /// Labels sit left of controls without moving the control away from the palette centre.
@@ -231,6 +324,7 @@ private struct ExtensionTextField: View {
     @FocusState.Binding var focus: Int?
     let onChange: (RenderNode, Any) -> Void
     let onSubmit: () -> Void
+    var width: CGFloat? = nil
     @State private var text: String = ""
     /// The last edit dispatched, so an echo of an older one cannot overwrite newer typing.
     @State private var sent: String?
@@ -246,7 +340,7 @@ private struct ExtensionTextField: View {
         .textFieldStyle(.plain)
         .font(metrics.typography.rowTitle)
         .focused($focus, equals: index)
-        .extensionFieldChrome(focused: focus == index)
+        .extensionFieldChrome(focused: focus == index, width: width)
         .modifier(ExtensionFormKeys(field: .text, onActivate: {}, onSubmit: onSubmit))
         // The visible label is a Text in the row beside it, which the field cannot claim itself.
         .accessibilityLabel(
@@ -289,6 +383,7 @@ private struct ExtensionTextArea: View {
     @FocusState.Binding var focus: Int?
     let onChange: (RenderNode, Any) -> Void
     let onSubmit: () -> Void
+    var width: CGFloat? = nil
     @State private var text: String = ""
     /// The last edit dispatched; see `ExtensionTextField.adopt` for why an echo can be stale.
     @State private var sent: String?
@@ -300,7 +395,7 @@ private struct ExtensionTextArea: View {
             // The text system insets its own line fragments, which the chrome's inset then repeats.
             .padding(.horizontal, -form.textViewGutter)
             .focused($focus, equals: index)
-            .extensionFieldChrome(focused: focus == index, multiline: true)
+            .extensionFieldChrome(focused: focus == index, multiline: true, width: width)
             .modifier(ExtensionFormKeys(field: .textArea, onActivate: {}, onSubmit: onSubmit))
             .accessibilityLabel(Text(node.string("title") ?? String(localized: "Text area")))
             .extensionFieldHint(node.string("info"), error: node.string("error"))
@@ -340,6 +435,7 @@ private struct ExtensionCheckbox: View {
     @FocusState.Binding var focus: Int?
     let onChange: (RenderNode, Any) -> Void
     let onSubmit: () -> Void
+    var width: CGFloat? = nil
     @State private var hovered = false
 
     private var isOn: Bool { node.bool("value") ?? false }
@@ -353,7 +449,7 @@ private struct ExtensionCheckbox: View {
                 .lineLimit(1)
             Spacer(minLength: 0)
         }
-        .frame(width: form.controlWidth, alignment: .leading)
+        .frame(width: width ?? form.controlWidth, alignment: .leading)
         .frame(height: form.controlHeight)
         .contentShape(Rectangle())
         .focusable()
@@ -415,6 +511,7 @@ private struct ExtensionFilePicker: View {
     @FocusState.Binding var focus: Int?
     let onChange: (RenderNode, Any) -> Void
     let onSubmit: () -> Void
+    var width: CGFloat? = nil
 
     private var paths: [String] { node.array("value").compactMap(\.stringValue) }
 
@@ -434,7 +531,7 @@ private struct ExtensionFilePicker: View {
                 .lineLimit(1)
             Spacer(minLength: 0)
         }
-        .extensionFieldChrome(focused: focus == index)
+        .extensionFieldChrome(focused: focus == index, width: width)
         .contentShape(Rectangle())
         .focusable()
         .focused($focus, equals: index)

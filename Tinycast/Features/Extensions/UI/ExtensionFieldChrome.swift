@@ -9,6 +9,8 @@ struct ExtensionFieldChrome: ViewModifier {
     var open = false
     /// A one-line control centres its text; a text area starts at the top and grows down.
     var multiline = false
+    /// A sidebar control states its own width; a field keeps the form's.
+    var width: CGFloat? = nil
 
     private var height: CGFloat {
         multiline ? form.textAreaHeight : form.controlHeight
@@ -21,7 +23,7 @@ struct ExtensionFieldChrome: ViewModifier {
             // One inset either way, so a text area's first line sits where a field's does.
             .padding(.vertical, form.verticalInset)
             .frame(
-                width: form.controlWidth, height: height,
+                width: width ?? form.controlWidth, height: height,
                 alignment: multiline ? .topLeading : .leading
             )
             .background(ExtensionColors.fieldFill, in: shape)
@@ -40,11 +42,11 @@ struct ExtensionFieldChrome: ViewModifier {
 extension View {
     /// One control surface, so every row of a form lines up and reads as the same kind of thing.
     func extensionFieldChrome(
-        focused: Bool, open: Bool = false, multiline: Bool = false
+        focused: Bool, open: Bool = false, multiline: Bool = false, width: CGFloat? = nil
     ) -> some View {
         modifier(
             ExtensionFieldChrome(
-                focused: focused, open: open, multiline: multiline))
+                focused: focused, open: open, multiline: multiline, width: width))
     }
 }
 

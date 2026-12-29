@@ -144,6 +144,26 @@ export default function Command() {
 }
 `;
 
+const formSidebarSource = `
+import { Form, ActionPanel, Action } from "@raycast/api";
+
+export default function Command() {
+  return (
+    <Form actions={<ActionPanel><Action.SubmitForm title="Save" onSubmit={(values) => { globalThis.__submitted = values; }} /></ActionPanel>}>
+      <Form.Sidebar>
+        <Form.Dropdown id="status" title="Status" defaultValue="open">
+          <Form.Dropdown.Item value="open" title="Open" />
+          <Form.Dropdown.Item value="done" title="Done" />
+        </Form.Dropdown>
+        <Form.Description title="Facts" text="Drawn in the sidebar." />
+      </Form.Sidebar>
+      <Form.Checkbox id="one" label="Step one" defaultValue={false} />
+      <Form.Checkbox id="two" label="Step two" defaultValue={true} />
+    </Form>
+  );
+}
+`;
+
 const navigationSource = `
 import { List, ActionPanel, Action, useNavigation, Detail } from "@raycast/api";
 
@@ -1005,6 +1025,42 @@ export async function runFixtures() {
     check(
       "submit collects every field value",
       values?.name === "Grace" && values.agree === true && values.role === "dev" && Array.isArray(values.tags),
+      JSON.stringify(values),
+    );
+  });
+
+  await run("Form sidebar holds controls beside the fields", formSidebarSource, "view", async (harness) => {
+    const tree = harness.state.trees.at(-1);
+    const form = findNode(tree, "Form");
+    const types = form.children.map((child) => child.type);
+    check(
+      "the sidebar renders first, fields after",
+      JSON.stringify(types) === JSON.stringify(["Form.Sidebar", "Form.Checkbox", "Form.Checkbox"]),
+      JSON.stringify(types),
+    );
+    const sidebar = form.children.find((child) => child.type === "Form.Sidebar");
+    const sidebarTypes = sidebar.children.map((child) => child.type);
+    check(
+      "the sidebar keeps its children in order",
+      JSON.stringify(sidebarTypes) === JSON.stringify(["Form.Dropdown", "Form.Description"]),
+      JSON.stringify(sidebarTypes),
+    );
+    const dropdown = sidebar.children.find((child) => child.type === "Form.Dropdown");
+    check("a sidebar control carries its value", dropdown.props.value === "open", JSON.stringify(dropdown.props));
+    check("a sidebar control has a change handler", !!dropdown.props.onTinycastChange?.$fn);
+    check("a sidebar control keeps its items", dropdown.children.length === 2, String(dropdown.children.length));
+    const description = sidebar.children.find((child) => child.type === "Form.Description");
+    check("a sidebar description carries its text", description.props.text === "Drawn in the sidebar.", JSON.stringify(description.props));
+
+    harness.dispatch("s1", dropdown.props.onTinycastChange.$fn, ["done"]);
+    await wait();
+    const submit = findNode(harness.state.trees.at(-1), "Action");
+    harness.dispatch("s1", submit.props.onAction.$fn);
+    await wait();
+    const values = harness.call("globalThis.__submitted");
+    check(
+      "submit collects sidebar and field values together",
+      values?.status === "done" && values.one === false && values.two === true,
       JSON.stringify(values),
     );
   });

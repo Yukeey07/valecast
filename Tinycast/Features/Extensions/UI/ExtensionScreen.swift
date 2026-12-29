@@ -44,6 +44,8 @@ struct ExtensionScreen: Equatable {
     let items: [Item]
     /// Fields of a Form, in order.
     let fields: [RenderNode]
+    /// A `Form.Sidebar`'s fields — the left column that draws before `fields`.
+    let sidebar: [RenderNode]
     let isLoading: Bool
     let navigationTitle: String?
     let searchPlaceholder: String?
@@ -76,7 +78,8 @@ struct ExtensionScreen: Equatable {
     }
 
     static let empty = ExtensionScreen(
-        kind: .unsupported(""), root: nil, rows: [], items: [], fields: [], isLoading: false,
+        kind: .unsupported(""), root: nil, rows: [], items: [], fields: [], sidebar: [],
+        isLoading: false,
         navigationTitle: nil, searchPlaceholder: nil, filtersLocally: false, searchTextHandler: nil,
         selectionHandler: nil, selectedItemID: nil, searchBarAccessory: nil, showsDetail: false,
         screenActions: nil, emptyView: nil)
@@ -147,13 +150,16 @@ struct ExtensionScreen: Equatable {
             self.rows = rows
             self.items = items
             fields = []
+            sidebar = []
 
         case .form:
-            fields = root.children.filter { $0.type.hasPrefix("Form.") }
+            let sidebarNode = root.children.first { $0.type == "Form.Sidebar" }
+            sidebar = (sidebarNode?.children ?? []).filter { $0.type.hasPrefix("Form.") }
+            fields = root.children.filter { $0.type.hasPrefix("Form.") && $0.type != "Form.Sidebar" }
             rows = []
-            // A form's focusable fields are its selectable rows, so ↑/↓ and ⇥ walk one order.
+            // A form's focusable fields are its selectable rows; ↑/↓ and ⇥ walk one order, sidebar first.
             var fieldItems: [Item] = []
-            for field in fields where ExtensionFormField(type: field.type).isFocusable {
+            for field in sidebar + fields where ExtensionFormField(type: field.type).isFocusable {
                 fieldItems.append(Item(node: field, index: fieldItems.count))
             }
             items = fieldItems
@@ -163,12 +169,14 @@ struct ExtensionScreen: Equatable {
             rows = []
             items = []
             fields = []
+            sidebar = []
             emptyView = nil
         }
     }
 
     private init(
         kind: Kind, root: RenderNode?, rows: [Row], items: [Item], fields: [RenderNode],
+        sidebar: [RenderNode],
         isLoading: Bool, navigationTitle: String?, searchPlaceholder: String?, filtersLocally: Bool,
         searchTextHandler: String?, selectionHandler: String?, selectedItemID: String?,
         searchBarAccessory: RenderNode?, showsDetail: Bool, screenActions: RenderNode?,
@@ -179,6 +187,7 @@ struct ExtensionScreen: Equatable {
         self.rows = rows
         self.items = items
         self.fields = fields
+        self.sidebar = sidebar
         self.isLoading = isLoading
         self.navigationTitle = navigationTitle
         self.searchPlaceholder = searchPlaceholder

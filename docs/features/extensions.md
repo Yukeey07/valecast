@@ -326,6 +326,17 @@ screens hold (see [palette.md](palette.md)).
   than backing out of the command. The footer's Actions half is drawn only when the panel holds more
   than the one action the ⌘↵ pill already runs, so a plain Submit-only form shows just the pill.
 
+  **`Form.Sidebar` gives a form a left column** (this fork's own component, not Raycast's). A form's
+  children may include one `Form.Sidebar`; it is drawn as a column beside the fields, with its own
+  controls and descriptions stacked label-over-control rather than label-beside-control. Its
+  children are ordinary form fields: they carry values into `Form.values()`, are saved by
+  `storeValue`, and obey the same keys — they simply walk **first** in the flat order, so ↑/↓, ⇥ and
+  `autoFocus` reach the sidebar before the main column. The column is
+  `ExtensionFormMetrics.sidebarWidth` (the `Detail` pane's 240) and each control fills it less its
+  inset; the main column restates its centred label/control geometry against the width that
+  remains, and a hairline separates the two. Without a `Form.Sidebar` child the form lays out
+  exactly as before.
+
   **Every control is drawn by the feature, none by SwiftUI's stock parts.** `ExtensionFieldChrome`
   is the one rounded surface they all share and `ExtensionFormMetrics` the one place their geometry
   is stated, so a field, a picker and a text area line up by construction. A `Picker` opens only to a
@@ -702,7 +713,7 @@ interval floor instead of sixty.
 **Components**: `List` (+ `Item`, `Section`, `EmptyView`, `Item.Detail`, `Dropdown`), `Grid`
 (+ `Item`, `Section`, `EmptyView`, `Dropdown`), `Detail` (+ `Metadata` with `Label`, `Link`, `TagList`,
 `Separator`), `Form` (`TextField`, `PasswordField`, `TextArea`, `Checkbox`, `Dropdown`, `TagPicker`,
-`DatePicker`, `FilePicker`, `Separator`, `Description`), `ActionPanel` (+ `Section`, `Submenu`) and
+`DatePicker`, `FilePicker`, `Separator`, `Description`, `Sidebar`), `ActionPanel` (+ `Section`, `Submenu`) and
 `Action` with every convenience variant (`CopyToClipboard`, `Paste`, `OpenInBrowser`, `Open`, `OpenWith`,
 `ShowInFinder`, `Trash`, `Push`, `SubmitForm`, `PickDate`). Deprecated aliases (`ActionPanel.Item`,
 `Form.DropdownItem`, `CopyToClipboardAction`, …) are present too: shipped bundles still use them.

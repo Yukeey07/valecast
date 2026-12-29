@@ -1,3 +1,17 @@
+# Valecast
+
+Valecast is Daniel Schwedt's fork of [Tinycast](https://github.com/abue-ammar/tinycast) by
+[abue-ammar](https://github.com/abue-ammar) — a native macOS launcher that runs Raycast extensions
+in JavaScriptCore. It tracks upstream **v0.22.0** and adds experimental interface work of its own,
+starting with the combined form view (`<Form.Sidebar>`, see
+[docs/features/extensions.md](docs/features/extensions.md)).
+
+Fork-only changes live on the `valecast` branch; `v0.22` is the pristine upstream tag. Internal
+identifiers — targets, bundle ids, script names — deliberately keep their `Tinycast` names so
+upstream releases stay mergeable.
+
+---
+
 <h1 align="center">
   <a href="https://tinycast.dev"><img src="docs/images/icon.png" alt="Tinycast app icon" width="128" height="128"></a><br>
   Tinycast

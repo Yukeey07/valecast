@@ -20,6 +20,7 @@ struct ExtensionPickerField: View {
     @FocusState.Binding var focus: Int?
     let onChange: ([String]) -> Void
     let onSubmit: () -> Void
+    var width: CGFloat? = nil
 
     @State private var open = false
     @State private var query = ""
@@ -162,7 +163,7 @@ struct ExtensionPickerField: View {
             Spacer(minLength: metrics.spacing.sm)
             ExtensionDisclosureChevron(open: open, flipped: flipped)
         }
-        .extensionFieldChrome(focused: isFocused, open: open)
+        .extensionFieldChrome(focused: isFocused, open: open, width: width)
         .contentShape(Rectangle())
         // Without this the control reads as its chevron: no name, no value, no role.
         .accessibilityElement(children: .ignore)

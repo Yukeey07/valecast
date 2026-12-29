@@ -329,6 +329,8 @@ Form.TagPicker.Item = Section("Form.TagPicker.Item");
 Form.FilePicker = makeField("Form.FilePicker", []);
 Form.Separator = Section("Form.Separator");
 Form.Description = Section("Form.Description");
+// Valecast: a form's left column — its controls and facts render beside the fields.
+Form.Sidebar = Section("Form.Sidebar");
 Form.LinkAccessory = Section("Form.LinkAccessory");
 // A form dropdown is a value-carrying field, unlike the search-bar dropdowns above.
 Form.Dropdown = makeField("Form.Dropdown", "");
