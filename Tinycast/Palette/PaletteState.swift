@@ -17,6 +17,8 @@ final class PaletteState {
     @ObservationIgnored private(set) var restoredSelection: Int?
     var selection: Int = 0
     var selectedWidget: LauncherWidget?
+    /// The folder the folder page is showing; set by whoever pushes that page.
+    var openFolder: AppFolder?
     /// True while an IME holds marked text, which leaves `query` empty. The panel publishes it.
     var isComposing = false
     var clipboardFilter: ClipboardFilter = .all {

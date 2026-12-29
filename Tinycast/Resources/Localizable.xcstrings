@@ -71822,7 +71822,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Ich konzentriere mich auf native Tinycast-Erweiterungen, die mehr können und weniger Arbeitsspeicher brauchen."
+            "value" : "Ich konzentriere mich auf native Valecast-Erweiterungen, die mehr können und weniger Arbeitsspeicher brauchen."
           }
         },
         "es" : {
@@ -78783,7 +78783,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Der Tinycast-Community beitreten"
+            "value" : "Der Valecast-Community beitreten"
           }
         },
         "es" : {
@@ -124339,7 +124339,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Getrennt vom Tinycast-Symbol."
+            "value" : "Getrennt vom Valecast-Symbol."
           }
         },
         "es" : {
@@ -139024,7 +139024,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Mit dem nächsten Tinycast-Update werden die Raycast-Erweiterungen entfernt."
+            "value" : "Mit dem nächsten Valecast-Update werden die Raycast-Erweiterungen entfernt."
           }
         },
         "es" : {
@@ -141312,7 +141312,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Die Textbausteindatei liegt außerhalb dieses Tinycast-Kanals. (%@)"
+            "value" : "Die Textbausteindatei liegt außerhalb dieses Valecast-Kanals. (%@)"
           }
         },
         "es" : {
@@ -142760,7 +142760,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dieses Backup wurde mit einer anderen Tinycast-Version erstellt (Format %lld, erwartet %lld). Exportiere es erneut auf dem Mac mit deiner Einrichtung."
+            "value" : "Dieses Backup wurde mit einer anderen Valecast-Version erstellt (Format %lld, erwartet %lld). Exportiere es erneut auf dem Mac mit deiner Einrichtung."
           }
         },
         "en" : {
@@ -143598,7 +143598,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datei ist kein Tinycast-Backup oder sie ist beschädigt."
+            "value" : "Diese Datei ist kein Valecast-Backup oder sie ist beschädigt."
           }
         },
         "es" : {
@@ -143650,7 +143650,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Diese Datei ist kein Tinycast-Quicklink-Export."
+            "value" : "Diese Datei ist kein Valecast-Quicklink-Export."
           }
         },
         "es" : {
@@ -153105,7 +153105,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast-Backups enthalten keine Erweiterungsdaten."
+            "value" : "Valecast-Backups enthalten keine Erweiterungsdaten."
           }
         },
         "es" : {
@@ -154613,7 +154613,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Tinycast-Einstellungen"
+            "value" : "Valecast-Einstellungen"
           }
         },
         "es" : {
@@ -158483,7 +158483,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Deine Codex-Konfiguration hat einen eigenen MCP-Server namens „%@“. Benenne ihn um, um diesen Tinycast-Server mit Codex zu verwenden."
+            "value" : "Deine Codex-Konfiguration hat einen eigenen MCP-Server namens „%@“. Benenne ihn um, um diesen Valecast-Server mit Codex zu verwenden."
           }
         },
         "es" : {
@@ -158535,7 +158535,7 @@
         "de" : {
           "stringUnit" : {
             "state" : "translated",
-            "value" : "Dein Codex-MCP-Server „%@“ kann nicht aus einem Tinycast-Chat ausgeschlossen werden, da ein Punkt oder Gleichheitszeichen in seinem Namen nicht adressiert werden kann. Benenne ihn in deiner Codex-Konfiguration um."
+            "value" : "Dein Codex-MCP-Server „%@“ kann nicht aus einem Valecast-Chat ausgeschlossen werden, da ein Punkt oder Gleichheitszeichen in seinem Namen nicht adressiert werden kann. Benenne ihn in deiner Codex-Konfiguration um."
           }
         },
         "es" : {

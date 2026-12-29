@@ -45,21 +45,23 @@ results is offered, and the name is never a query.
 Folders are separate from the per-entry **aliases** (Settings → Applications): an entry alias renames
 one app for search, a folder gathers many apps under an alias of its own. Both can be used at once.
 
-## The folder window
+## The folder page
 
-↵ on the folder row — or clicking it — closes the palette and opens the folder's **own window**
-(`AppWindowController`, one window reused, position remembered, Esc closes):
+↵ on the folder row — or clicking it — pushes the folder's **own page inside the palette**
+(`PaletteMode.folder`); nothing opens outside Valecast:
 
-- a grid of the folder's apps, four to a row, each drawn with its real icon;
-- **↑ ↓ ← →** walk the grid, **↵** opens the highlighted app and closes the window, a click opens the
-  app it is on, hover moves the highlight;
-- the header names the folder, counts its apps and repeats the alias, and the footer spells out
-  `↵ Open · Esc Close`;
-- the rows are read **when the window opens**, so a file folder's contents are as they are now rather
+- the page is headed with the folder's name and its app count, and lists the apps in the folder's own
+  order, drawn with the launcher's row shape;
+- **↑ ↓** move, **↵** opens the highlighted app, a double-click opens the row under the pointer;
+- typing **filters the page** (name or bundle ID) — the search field keeps its place, the placeholder
+  becomes `Search this folder's apps…`;
+- **Esc** clears the filter first and then goes back to the launcher with the alias and the selection
+  still typed in, so the way in is the way out;
+- the rows are read **when the page is built**, so a file folder's contents are as they are now rather
   than as they were when it was added.
 
-The window is a launcher surface, not a Finder replacement: it lists apps and opens them. An empty
-folder opens and says so.
+The page is a launcher surface, not a Finder replacement: it lists apps and opens them. An empty
+folder says so.
 
 ## Storage, sync and backup
 
@@ -85,4 +87,5 @@ the folder, `items(in:)` in the folder's order, the name ignored, the alias chan
 and `aFileFolderInsideAFolderContributesItsApps` (an indexed app, an app outside the search scopes, and
 a link to an app that is already listed — one row each).
 
-The window's own view is not unit-tested: everything it decides comes from `items(in:)`, which is.
+The page's own view is not unit-tested: everything it decides comes from `items(in:)` and `rows`, and
+the palette's navigation around it is covered by `PaletteNavigationTests`.

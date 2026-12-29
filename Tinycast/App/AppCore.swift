@@ -282,7 +282,6 @@ final class AppCore {
         chats: aiChats, settings: settings, appIndex: appIndex,
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
         core: self)
-    @ObservationIgnored private(set) lazy var folderWindows = FolderWindowCoordinator(core: self)
     @ObservationIgnored private(set) lazy var planUsageCoordinator = PlanUsageCoordinator(
         monitor: planUsage, settings: settings, aiSettings: aiSettings, installedAI: installedAI,
         subscription: chatGPTSubscription, core: self)
