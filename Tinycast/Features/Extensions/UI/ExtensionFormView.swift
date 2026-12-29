@@ -39,38 +39,44 @@ struct ExtensionFormView: View {
 
     /// The fields, with the palette's focus, scroll and selection rules.
     private var formScroll: some View {
+        HStack(alignment: .top, spacing: 0) {
+            if screen.sidebar.isEmpty {
+                scrollingFields
+            } else {
+                scrollingFields.frame(width: mainColumnWidth)
+                // The hairline stands between the columns rather than riding one, and spans the
+                // form, so it can never fall short of either.
+                Rectangle()
+                    .fill(Theme.Colors.separator)
+                    .frame(width: 1)
+                    .frame(maxHeight: .infinity)
+                sidebarColumn
+            }
+        }
+        .frame(maxWidth: .infinity, maxHeight: .infinity, alignment: .top)
+        .padding(.vertical, form.formVerticalPadding)
+        // Behind the fields, so a press on bare form closes an open list as a menu's does.
+        .background {
+            Color.clear.contentShape(Rectangle())
+                .onTapGesture { palette.dismissControlList() }
+                .onRightClick { palette.dismissControlList() }
+        }
+    }
+
+    /// The one scrolling part of a form. A sidebar sits outside it, so its facts stay put while a
+    /// long checklist moves under them.
+    private var scrollingFields: some View {
         ScrollViewReader { proxy in
             ScrollView {
-                HStack(alignment: .top, spacing: 0) {
-                    VStack(alignment: .leading, spacing: rowPitch) {
-                        ForEach(Array(screen.groups.enumerated()), id: \.element.id) { entry in
-                            groupView(entry.element, isFirst: entry.offset == 0)
-                        }
-                    }
-                    .padding(.leading, screen.sidebar.isEmpty ? 0 : form.mainColumnInset)
-                    .padding(.trailing, screen.sidebar.isEmpty ? 0 : metrics.spacing.md)
-                    // The hairline rides the main column, so it can never fall short of it.
-                    .background(alignment: .trailing) {
-                        if !screen.sidebar.isEmpty {
-                            Rectangle()
-                                .fill(Theme.Colors.separator)
-                                .frame(width: 1)
-                        }
-                    }
-                    // Centred as a block; the label column and controls keep their own widths.
-                    .frame(maxWidth: .infinity)
-                    if !screen.sidebar.isEmpty {
-                        sidebarColumn
+                VStack(alignment: .leading, spacing: rowPitch) {
+                    ForEach(Array(screen.groups.enumerated()), id: \.element.id) { entry in
+                        groupView(entry.element, isFirst: entry.offset == 0)
                     }
                 }
+                .padding(.leading, screen.sidebar.isEmpty ? 0 : form.mainColumnInset)
+                .padding(.trailing, screen.sidebar.isEmpty ? 0 : metrics.spacing.md)
+                // Centred as a block; the label column and controls keep their own widths.
                 .frame(maxWidth: .infinity)
-                .padding(.vertical, form.formVerticalPadding)
-                // Behind the fields, so a press on bare form closes an open list as a menu's does.
-                .background {
-                    Color.clear.contentShape(Rectangle())
-                        .onTapGesture { palette.dismissControlList() }
-                        .onRightClick { palette.dismissControlList() }
-                }
                 .hideNativeScrollers()
                 .scrollOriginAnchor()
             }

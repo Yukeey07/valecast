@@ -334,7 +334,9 @@ screens hold (see [palette.md](palette.md)).
   right), so ↑/↓, ⇥ and `autoFocus` reach the main column first. The column is
   `ExtensionFormMetrics.sidebarWidth` (the `Detail` pane's 240) and each control fills it less its
   inset; the main column restates its centred label/control geometry against the width that
-  remains, and a hairline separates the two. In a sidebar form a title-less `Form.Checkbox` or
+  remains, and a hairline separates the two. The sidebar is drawn **outside** the scroll view, so
+  only the fields scroll: a long checklist moves under facts that stay put. In a sidebar form a
+  title-less `Form.Checkbox` or
   `Form.Description` draws flush left across the whole main column — the checklist shape (a wrapped
   `label` beside its box) rather than a squeezed label column beside floating controls. Without a
   `Form.Sidebar` child the form lays out exactly as before.
