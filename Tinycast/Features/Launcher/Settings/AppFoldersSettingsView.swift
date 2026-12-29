@@ -257,7 +257,7 @@ private struct FolderUnlockRow: View {
         } trailing: {
             if locks.hasPIN {
                 FolderPINDots(
-                    digits: $digits, onSubmit: submit, compact: true)
+                    displayed: digits, typed: $digits, onSubmit: submit, compact: true)
             }
             Button {
                 unlock.authenticate(with: folder) { unlocked in

@@ -21,9 +21,8 @@ import Testing
     /// rather than assumed.
     @Test func thePageDrawsItsDotsAndItsButton() throws {
         let page = FolderUnlockPage(
-            name: "Dev tools", digits: "12", showsPIN: true, failure: nil, isAuthenticating: false,
-            onTouchID: {}
-        )
+            name: "Dev tools", displayed: "12", typed: nil, showsPIN: true, failure: nil,
+            isAuthenticating: false, onTouchID: {})
         .frame(width: 700, height: 420)
         .background(Color(white: 0.12))
 

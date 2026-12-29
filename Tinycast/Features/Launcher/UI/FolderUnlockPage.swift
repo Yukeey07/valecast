@@ -7,12 +7,15 @@ import SwiftUI
 struct FolderUnlockPage: View {
     let name: String
     /// What is typed so far; at most `FolderPINDots.length` digits.
-    let digits: String
+    let displayed: String
+    /// The pad's own field, when it has one — nil where the caller feeds `displayed` itself.
+    var typed: Binding<String>?
     /// False when no PIN has been set, which leaves the button as the only way in.
     let showsPIN: Bool
     let failure: String?
     let isAuthenticating: Bool
     let onTouchID: () -> Void
+    var onSubmit: (String) -> Void = { _ in }
 
     var body: some View {
         ZStack(alignment: .bottomTrailing) {
@@ -31,7 +34,7 @@ struct FolderUnlockPage: View {
                 }
                 .padding(.horizontal, Theme.Spacing.xl)
                 if showsPIN {
-                    FolderPINDots(digits: .constant(digits), onSubmit: { _ in }, readOnly: true)
+                    FolderPINDots(displayed: displayed, typed: typed, onSubmit: onSubmit)
                 }
                 if let failure {
                     Text(failure)

@@ -10,7 +10,13 @@ struct FolderUnlockScreen: PaletteScreen {
     let core: AppCore
     let vm: PaletteState
 
-    private var digits: String { PINDigits.sanitize(vm.query) }
+    /// Two fields can take the code — the palette's own, hidden and focused, and the pad's own field —
+    /// and only one of them is ever first responder. Reading both means the dots follow whichever the
+    /// screen actually ended up with.
+    @State private var typedHere = ""
+
+    private var typedIntoPalette: String { PINDigits.sanitize(vm.query) }
+    private var shown: String { typedIntoPalette.isEmpty ? typedHere : typedIntoPalette }
 
     /// Nothing to select: the page is a question, so it has no rows and shows no footer, which leaves
     /// the bottom-right corner to the Touch ID button.
@@ -29,22 +35,30 @@ struct FolderUnlockScreen: PaletteScreen {
     func body(selection: Int, scroll: ScrollIntent) -> AnyView {
         AnyView(
             FolderUnlockPage(
-                name: title, digits: digits, showsPIN: coordinator.pinAvailable,
+                name: title, displayed: shown, typed: $typedHere,
+                showsPIN: coordinator.pinAvailable,
                 failure: coordinator.failure, isAuthenticating: coordinator.isAuthenticating,
-                onTouchID: { coordinator.authenticateFromPage() }
+                onTouchID: { coordinator.authenticateFromPage() },
+                onSubmit: submit
             )
-            .onChange(of: vm.query) { _, typed in
-                // Everything that is not a digit is dropped as it arrives, the way a code pad would.
-                let clean = PINDigits.sanitize(typed)
-                guard clean == typed else {
+            .onChange(of: vm.query) { _, line in
+                // Then the palette's field, narrowed to digits: anything else is dropped as it arrives.
+                let clean = PINDigits.sanitize(line)
+                guard clean == line else {
                     vm.query = clean
                     return
                 }
                 guard clean.count == FolderPINDots.length else { return }
-                coordinator.submitPIN(clean)
-                vm.query = ""
+                submit(clean)
             }
         )
+    }
+
+    /// A four-digit code is the attempt, and the pad empties either way: a failure says why.
+    private func submit(_ pin: String) {
+        coordinator.submitPIN(pin)
+        typedHere = ""
+        vm.query = ""
     }
 
     private var title: String {
