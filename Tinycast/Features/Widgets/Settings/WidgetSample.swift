@@ -80,6 +80,15 @@ struct WidgetSample: View {
                 active: false, span: 3
             ) { _ in }
         case .cpu, .network, .memory: EmptyView()
+        case .grade:
+            GradeIndicator(
+                summary: GradeSummary(
+                    grade: "1-", points: 38, maxPoints: 64,
+                    gradeInfo: .init(
+                        bands: [.init(at: 32, grade: "2.1+"), .init(at: 38, grade: "1-"),
+                                .init(at: 46, grade: "1")],
+                        next: .init(grade: "1", at: 46, need: 8))),
+                span: span)
         }
     }
 

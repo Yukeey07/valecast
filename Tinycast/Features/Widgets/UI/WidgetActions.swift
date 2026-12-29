@@ -73,6 +73,7 @@ extension WidgetCoordinator {
             return String(localized: "Copy Time")
         case .notes: return notesFailed ? String(localized: "Retry") : CommandID.searchNotes.name
         case .aiUsage: return hasUsageProvider ? String(localized: "Refresh") : SettingsTab.ai.title
+        case .grade: return gradeFailed ? String(localized: "Retry") : String(localized: "Refresh")
         case .chatSessions: return String(localized: "Chat History")
         case .nowPlaying:
             switch player {
@@ -118,6 +119,7 @@ extension WidgetCoordinator {
                 core.planUsageCoordinator.refresh()
             }
         case .chatSessions: core.quickAICoordinator.showHistory()
+        case .grade: retryLoad(.grade)
         case .nowPlaying: performPlayerAction(player, .toggle)
         case .cpu, .memory, .network: openApp("com.apple.ActivityMonitor")
         }

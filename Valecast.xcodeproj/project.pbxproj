@@ -196,6 +196,7 @@
 		28FD23FE6110DBDF60C4A1A5 /* CompactBarSelection.swift in Sources */ = {isa = PBXBuildFile; fileRef = 351628CE2469AE7F66E74E4C /* CompactBarSelection.swift */; };
 		293BEFBD0BC0A7A7D637EEFD /* SnippetsScreen.swift in Sources */ = {isa = PBXBuildFile; fileRef = FC405ED6750F6493B3A39EBE /* SnippetsScreen.swift */; };
 		29543015C8F3AC9E09234AF6 /* EmojiGridGeometry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 272D07A4CCA973CC540A5D45 /* EmojiGridGeometry.swift */; };
+		2990C2DA793C372EB4A3C5D7 /* GradeService.swift in Sources */ = {isa = PBXBuildFile; fileRef = AAE4A6C78396178F18A61701 /* GradeService.swift */; };
 		2997939D4DC56CB89384A040 /* ExtensionPaletteModifiers.swift in Sources */ = {isa = PBXBuildFile; fileRef = 70938CF370C025B16468AE97 /* ExtensionPaletteModifiers.swift */; };
 		2A1EBD33AFF6A0FFFEDFE6F1 /* WeatherCitySearch.swift in Sources */ = {isa = PBXBuildFile; fileRef = 90D4A15FDE500C72C9F070B9 /* WeatherCitySearch.swift */; };
 		2AA16CDF10698DF5B59729D5 /* QuickActionTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 9C316719C4075F241C5C43C9 /* QuickActionTests.swift */; };
@@ -216,6 +217,7 @@
 		2E494981646FEC8FFAF1240D /* CustomWindowSizeStore.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0A78134F4000159ECB3855E9 /* CustomWindowSizeStore.swift */; };
 		2EB3300839D995BFEBB59630 /* AIChatTests+Markdown.swift in Sources */ = {isa = PBXBuildFile; fileRef = F9D4E723A5A65F9C904B0261 /* AIChatTests+Markdown.swift */; };
 		2F1DC6009DF18C669114BE80 /* AccessibilityText.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1AA3A6A5873B74C1F3A858E3 /* AccessibilityText.swift */; };
+		2FDE284FC381488E4E4034F4 /* GradeSummary.swift in Sources */ = {isa = PBXBuildFile; fileRef = 068E42CE3C5F463D3E72CEB1 /* GradeSummary.swift */; };
 		300C7FADB42B15DF5A530605 /* AppNameTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = D31F94A71B5F2F3A7526B87B /* AppNameTests.swift */; };
 		3023A76924A548285EA01281 /* WindowSwitchEntry.swift in Sources */ = {isa = PBXBuildFile; fileRef = 30A3380F41044150C4DDFCF7 /* WindowSwitchEntry.swift */; };
 		3035F279AE5CF8AC5F2D5BF0 /* DictationTensor.swift in Sources */ = {isa = PBXBuildFile; fileRef = B54430222F02B1CB8A1CEE94 /* DictationTensor.swift */; };
@@ -920,6 +922,7 @@
 		C4E1623442ACAF872C8F4405 /* MeetingLink.swift in Sources */ = {isa = PBXBuildFile; fileRef = 658594DA8721CB6C15EC1DE9 /* MeetingLink.swift */; };
 		C51E47628588B1083EF758D3 /* AppleShortcutCoordinator.swift in Sources */ = {isa = PBXBuildFile; fileRef = B780D0BF9675DB296C47312B /* AppleShortcutCoordinator.swift */; };
 		C53585866344FB49EA8359E5 /* AppIndex.swift in Sources */ = {isa = PBXBuildFile; fileRef = 3C12B9E5DF04455B69AE5578 /* AppIndex.swift */; };
+		C5E3397416703873A0C87EAE /* GradeCard.swift in Sources */ = {isa = PBXBuildFile; fileRef = 86BF0B8FA418CC29206A80DC /* GradeCard.swift */; };
 		C5E89AD05961CF24B8A59134 /* PlaceholderMenuButton.swift in Sources */ = {isa = PBXBuildFile; fileRef = 82B16003AD5FE1E65A09C928 /* PlaceholderMenuButton.swift */; };
 		C5EE1BAF1045D35E2E5F13B7 /* CalcPercent.swift in Sources */ = {isa = PBXBuildFile; fileRef = 5351B12490DDAD23CD3F3611 /* CalcPercent.swift */; };
 		C65E470A56F45DC5E244FA6F /* PaletteNavigationTests.swift in Sources */ = {isa = PBXBuildFile; fileRef = 05ADA65BBB451A63E2B5820C /* PaletteNavigationTests.swift */; };
@@ -1284,6 +1287,7 @@
 		0619315961D5321D71EF9FE7 /* ExtensionListPanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionListPanel.swift; sourceTree = "<group>"; };
 		0626A38F32DB6ACBEAAC5759 /* CountryZoneData.generated.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = CountryZoneData.generated.swift; sourceTree = "<group>"; };
 		06768059BACA9AF9CA1EFE91 /* QuicklinkArchive.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuicklinkArchive.swift; sourceTree = "<group>"; };
+		068E42CE3C5F463D3E72CEB1 /* GradeSummary.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradeSummary.swift; sourceTree = "<group>"; };
 		06C103003E4E832CF4D47E11 /* ColorFormat.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ColorFormat.swift; sourceTree = "<group>"; };
 		0712C6A50B5069D39C78E53A /* SlotChordReveal.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SlotChordReveal.swift; sourceTree = "<group>"; };
 		072AA6C79D5D245C72C160E6 /* NoteMarkdownRenderer.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = NoteMarkdownRenderer.swift; sourceTree = "<group>"; };
@@ -1893,6 +1897,7 @@
 		8608FC7EABEB27C8A001E142 /* ScriptRomanization.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ScriptRomanization.swift; sourceTree = "<group>"; };
 		866FCF7325D6153AB5614E68 /* ExtensionFormField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionFormField.swift; sourceTree = "<group>"; };
 		86B2CA0C112EEE2560950B56 /* AIProviderTests+Streams.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "AIProviderTests+Streams.swift"; sourceTree = "<group>"; };
+		86BF0B8FA418CC29206A80DC /* GradeCard.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradeCard.swift; sourceTree = "<group>"; };
 		86EE397355D48F2605EDDB1B /* QuickLookSurface.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = QuickLookSurface.swift; sourceTree = "<group>"; };
 		86EF3966EED0F58A88FB297B /* SnippetArgumentsState.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetArgumentsState.swift; sourceTree = "<group>"; };
 		870D8BB33A8ECDCA8462AAA3 /* MCPSecretStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPSecretStore.swift; sourceTree = "<group>"; };
@@ -2052,6 +2057,7 @@
 		A976E4ED9B6317270F113714 /* SnippetsTests.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SnippetsTests.swift; sourceTree = "<group>"; };
 		A9D4A77F01C43BA87DA39A57 /* SystemMediaSession.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = SystemMediaSession.swift; sourceTree = "<group>"; };
 		AAA31661F91B71630B370C0C /* ReleaseFeed.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ReleaseFeed.swift; sourceTree = "<group>"; };
+		AAE4A6C78396178F18A61701 /* GradeService.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = GradeService.swift; sourceTree = "<group>"; };
 		AB06C3BA3E4075ACE6747DA5 /* ExtensionFieldHint.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionFieldHint.swift; sourceTree = "<group>"; };
 		AB2E3E7AB491273ED30205D4 /* ExtensionStorePanel.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ExtensionStorePanel.swift; sourceTree = "<group>"; };
 		AB32018422CAB06CC6133986 /* MCPTool.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MCPTool.swift; sourceTree = "<group>"; };
@@ -3478,6 +3484,7 @@
 				D4646AB9E9048E82E34B17A2 /* FlightPath.swift */,
 				71EA284BF846D9FF81B3551F /* FlightRoute.swift */,
 				10F1F76533293FCE12451913 /* FlightSummary.swift */,
+				068E42CE3C5F463D3E72CEB1 /* GradeSummary.swift */,
 				E0F84CBFBB62B0A32095AEF6 /* WidgetForecast.swift */,
 				FFE4680456FC1698AD5BD55C /* WidgetLayout.swift */,
 				F6F55829F0EA546E52F80809 /* WidgetMetrics.swift */,
@@ -4783,6 +4790,7 @@
 				895F191A0E82880EA9EE9136 /* FlightDetailsScreen.swift */,
 				4D90B3893FD6FA53D4C78D0A /* FlightDetailsView.swift */,
 				7BD9DFF47A0004E9EA1F036B /* FlightMap.swift */,
+				86BF0B8FA418CC29206A80DC /* GradeCard.swift */,
 				6B3757CC2F4BD1AB52AC2628 /* PlayerCard.swift */,
 				432870698D3774B7C3D09897 /* ScheduleCards.swift */,
 				FAB55FD85DAF055207BB53B3 /* UsageCard.swift */,
@@ -4938,6 +4946,7 @@
 			children = (
 				42B0F5A47D1D69595CA636D4 /* FlightService.swift */,
 				606929C4612C02B43ACE02D6 /* FlightTracker.swift */,
+				AAE4A6C78396178F18A61701 /* GradeService.swift */,
 				5DC84DFBC283CBF9CF925D2A /* MusicPreview.swift */,
 				3DF34956203663CFCA1EEF7E /* PlayerService.swift */,
 				A9D4A77F01C43BA87DA39A57 /* SystemMediaSession.swift */,
@@ -6100,6 +6109,9 @@
 				7C8EA6B9835C097F85C517FC /* FrontmostApp.swift in Sources */,
 				C3442BDCC2686F2422B4D18C /* GeneralSettingsView.swift in Sources */,
 				F50AB173857BD7EEBC3E3341 /* GlassEffectView.swift in Sources */,
+				C5E3397416703873A0C87EAE /* GradeCard.swift in Sources */,
+				2990C2DA793C372EB4A3C5D7 /* GradeService.swift in Sources */,
+				2FDE284FC381488E4E4034F4 /* GradeSummary.swift in Sources */,
 				424A36D44A2A249DB9E034FD /* HIDEventSystem.swift in Sources */,
 				EDA338C92758F13617C8EE96 /* HIDKeyMapping.swift in Sources */,
 				0C3DB23D04CD98F8034C3826 /* HTTPAIProvider.swift in Sources */,

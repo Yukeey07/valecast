@@ -14,6 +14,7 @@ extension LauncherWidget {
         case .network: "arrow.up.arrow.down"
         case .memory: "memorychip"
         case .cpu: "cpu"
+        case .grade: "graduationcap.fill"
         }
     }
 
@@ -27,6 +28,7 @@ extension LauncherWidget {
         case .flightTracker, .network: .blue
         case .memory: .purple
         case .cpu: .mint
+        case .grade: .green
         }
     }
 }
@@ -75,6 +77,8 @@ struct WidgetRow: View {
         let graphs = kinds.filter(\.isGraph)
         let usage = kinds.contains(.aiUsage)
         let media = kinds.contains(.nowPlaying)
+        // The grade reads the Task Manager while the card is on screen: the vault moves under it.
+        let grade = kinds.contains(.grade) ? widgets.gradeRetry : nil
         let notes = kinds.contains(.notes) ? widgets.notesSource : nil
         let place = kinds.contains(.weather) ? widgets.settings.weatherPlace : nil
         let flight = kinds.contains(.flightTracker) ? widgets.flightNumber : nil
@@ -99,6 +103,9 @@ struct WidgetRow: View {
         }
         .task(id: media ? widgets.playerRefresh : nil) {
             if media { await widgets.observePlayer() }
+        }
+        .task(id: grade) {
+            if grade != nil { await widgets.observeGrade() }
         }
         .onChange(of: notes) { if notes == nil { widgets.clearNotes() } }
         .onChange(of: usage, initial: true) { widgets.setUsageVisible(usage) }
@@ -170,6 +177,7 @@ private struct WidgetCard: View {
             case .chatSessions, .notes: RecentItemsCard(kind: kind, span: slot.span)
             case .aiUsage: UsageCard()
             case .nowPlaying: PlayerCard(active: active, span: slot.span)
+            case .grade: GradeCard(span: slot.span)
             case .network, .memory, .cpu:
                 WidgetGraph(kind: kind, points: widgets.history.points, span: slot.span)
                     .contentShape(Rectangle()).onTapGesture { widgets.activate(kind) }

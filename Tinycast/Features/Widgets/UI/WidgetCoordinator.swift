@@ -13,6 +13,10 @@ final class WidgetCoordinator {
     private(set) var playerRefresh = 0
     private(set) var weatherRetry = 0
     private(set) var notesRetry = 0
+    private(set) var grade: GradeSummary?
+    private(set) var gradeFailed = false
+    private(set) var gradeRetry = 0
+    @ObservationIgnored private var gradeReading = false
     private var listedSource: NotesSource?
     private var listing: [NoteSummary]?
     private var pages: [LauncherWidget: Int] = [:]
@@ -252,7 +256,38 @@ final class WidgetCoordinator {
             weatherRetry += 1
         } else if kind == .notes {
             notesRetry += 1
+        } else if kind == .grade {
+            gradeRetry += 1
         }
+    }
+
+    var gradeMessage: String {
+        if gradeReading { return String(localized: "Reading the vault…") }
+        return String(localized: "Vault Task Manager isn't running")
+    }
+
+    /// Watches the summary while the card is on screen. A running server answers in milliseconds, so
+    /// the card re-reads as he ticks tasks off; a stopped one backs off instead of spinning.
+    func observeGrade() async {
+        var misses = 0
+        while !Task.isCancelled, layout.visible.contains(where: { $0.kind == .grade }) {
+            gradeReading = grade == nil
+            if let summary = await GradeService.load() {
+                guard !Task.isCancelled else { return }
+                grade = summary
+                gradeFailed = false
+                misses = 0
+            } else {
+                guard !Task.isCancelled else { return }
+                misses += 1
+                gradeFailed = true
+            }
+            gradeReading = false
+            let wait: Duration = misses == 0 ? .seconds(20) : .seconds(min(60, 5 * Double(misses)))
+            try? await Task.sleep(for: wait)
+            guard !Task.isCancelled else { return }
+        }
+        gradeReading = false
     }
 
     func pageIndex(_ widget: LauncherWidget, count: Int) -> Int {

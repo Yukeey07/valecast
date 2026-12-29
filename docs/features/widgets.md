@@ -120,6 +120,19 @@ five minutes and a confirmed miss lasts 24 hours. Refresh bypasses the local cac
 are never cached as misses. HTTP 429 pauses new requests across numbers for `Retry-After`.
 The private ephemeral session has no URL cache. Search text never triggers a flight lookup.
 
+### Grade
+
+Reads the course summary from the Vault Task Manager's own server on
+`http://127.0.0.1:8765/api/summary`, so the points and the band ladder stay the server's — the
+launcher never parses the vault itself. The card shows the band he is in, `points / maxPoints`, and
+what the next band costs (`8 to 1`), over a track filled by how far into the band he is. The band's
+colour is the ladder the vault's own grade bar draws. Nothing is written back and no token is sent:
+`/api/summary` is a read route.
+
+While the card is on screen it re-reads every 20 seconds, so ticking a task off in the Task Manager
+moves the widget without a relaunch. A stopped server backs off (5s, 10s, … to 60s) and the card says
+so rather than holding a loading state; activating the card asks again at once.
+
 ## Verification
 
 `WidgetTests` covers ordering, layout validation, settings, selection, counters, forecast parsing,

@@ -63,10 +63,10 @@ struct WidgetTests {
         #expect(AppSettings(defaults: scratch.defaults, domain: scratch.name).widgetLayout == WidgetLayout())
     }
 
-    @Test func allElevenOrderedWidthsRoundTrip() throws {
+    @Test func allTwelveOrderedWidthsRoundTrip() throws {
         var layout = WidgetLayout()
         #expect(layout.visible.isEmpty)
-        #expect(LauncherWidget.allCases.count == 11)
+        #expect(LauncherWidget.allCases.count == 12)
         var shapes = Set<[Int]>()
         for kind in LauncherWidget.allCases.prefix(4) {
             layout.add(kind)
@@ -550,4 +550,45 @@ struct WidgetTests {
         monitor.drop(.chatGPT)
         #expect(monitor.entries.isEmpty)
     }
+
+    // MARK: Grade
+
+    /// The wire shape the Task Manager serves: bands are `[at, grade]` pairs and the next band's
+    /// cost is spelled out, so the card draws straight from the server's own ladder.
+    @Test func aGradeSummaryDecodesAndNamesTheNextBand() throws {
+        let summary = try JSONDecoder().decode(GradeSummary.self, from: Data(Self.gradeJSON.utf8))
+        #expect(summary.grade == "1-")
+        #expect(summary.pointsLabel == "38 / 64 pts")
+        #expect(summary.nextLabel == "8 to 1")
+        #expect(summary.floor == 38)
+        #expect(summary.fraction == 0)
+    }
+
+    @Test func aGradeSummaryFillsItsTrackTowardTheNextBand() throws {
+        let json = """
+            {"grade":"2.1+","points":42,"maxPoints":64,
+             "gradeInfo":{"bands":[[38,"1-"],[46,"1"]],"next":{"grade":"1","at":46,"need":4}}}
+            """
+        let summary = try JSONDecoder().decode(GradeSummary.self, from: Data(json.utf8))
+        #expect(summary.floor == 38)
+        #expect(abs(summary.fraction - 0.5) < 0.0001)
+        #expect(summary.nextLabel == "4 to 1")
+    }
+
+    @Test func aGradeSummaryAtTheTopHasNothingLeftToClimb() throws {
+        let json = """
+            {"grade":"1++","points":70,"maxPoints":64,
+             "gradeInfo":{"bands":[[54,"1+"],[64,"1++"]],"next":null}}
+            """
+        let summary = try JSONDecoder().decode(GradeSummary.self, from: Data(json.utf8))
+        #expect(summary.nextLabel == "Top band reached")
+        #expect(summary.fraction == 1)
+    }
+
+    private static let gradeJSON = """
+        {"grade":"1-","points":38,"maxPoints":64,
+         "gradeInfo":{"grade":"1-","at":38,"next":{"grade":"1","at":46,"need":8},"maxPoints":64,
+          "bands":[[0,"3-"],[2,"3"],[5,"3+"],[8,"2.2-"],[12,"2.2"],[16,"2.2+"],[20,"2.1-"],
+                   [26,"2.1"],[32,"2.1+"],[38,"1-"],[46,"1"],[54,"1+"],[64,"1++"]]}}
+        """
 }

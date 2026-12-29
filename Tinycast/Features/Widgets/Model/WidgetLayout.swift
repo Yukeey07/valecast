@@ -2,7 +2,7 @@ import Foundation
 
 enum LauncherWidget: String, CaseIterable, Identifiable, Sendable, Codable {
     case weather, flightTracker, agenda, worldClocks, notes, aiUsage, chatSessions, nowPlaying, network,
-        memory, cpu
+        memory, cpu, grade
 
     var id: Self { self }
 
@@ -26,6 +26,7 @@ enum LauncherWidget: String, CaseIterable, Identifiable, Sendable, Codable {
         case .network: String(localized: "Network")
         case .memory: String(localized: "Memory Usage")
         case .cpu: String(localized: "CPU Usage")
+        case .grade: String(localized: "Grade")
         }
     }
 }

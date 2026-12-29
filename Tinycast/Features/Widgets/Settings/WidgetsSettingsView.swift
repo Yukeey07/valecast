@@ -186,6 +186,7 @@ extension LauncherWidget {
         case .network: String(localized: "Track download and upload speeds.")
         case .memory: String(localized: "See how much physical memory is in use.")
         case .cpu: String(localized: "Follow CPU activity across all cores.")
+        case .grade: String(localized: "Your course grade, and what the next band costs.")
         }
     }
 }
