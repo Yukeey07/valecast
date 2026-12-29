@@ -144,6 +144,23 @@ export default function Command() {
 }
 `;
 
+const formTabsSource = `
+import { Form, ActionPanel, Action } from "@raycast/api";
+
+export default function Command() {
+  return (
+    <Form actions={<ActionPanel><Action.SubmitForm title="Save" onSubmit={() => {}} /></ActionPanel>}>
+      <Form.Tabs value="one" onChange={(key) => { globalThis.__tab = key; }}>
+        <Form.Tab id="one" title="One" icon="checklist">
+          <Form.Checkbox id="a" label="First" defaultValue={false} />
+        </Form.Tab>
+        <Form.Tab id="two" title="Two" icon="ruler" />
+      </Form.Tabs>
+    </Form>
+  );
+}
+`;
+
 const formSidebarSource = `
 import { Form, ActionPanel, Action } from "@raycast/api";
 
@@ -1073,6 +1090,36 @@ export async function runFixtures() {
       values?.status === "done" && values.one === false && values.two === true,
       JSON.stringify(values),
     );
+  });
+
+  await run("Form tabs switch what the form shows", formTabsSource, "view", async (harness) => {
+    const tree = harness.state.trees.at(-1);
+    const form = findNode(tree, "Form");
+    const strip = form.children.find((child) => child.type === "Form.Tabs");
+    check("a form carries its tab strip", !!strip, form.children.map((c) => c.type).join(", "));
+    const tabs = strip.children.filter((child) => child.type === "Form.Tab");
+    check(
+      "the strip carries its tabs in order",
+      JSON.stringify(tabs.map((tab) => tab.props.id)) === JSON.stringify(["one", "two"]),
+      JSON.stringify(tabs.map((tab) => tab.props.id)),
+    );
+    check(
+      "a tab carries its title and icon",
+      tabs[0].props.title === "One" && tabs[0].props.icon === "checklist" && tabs[1].props.icon === "ruler",
+      JSON.stringify(tabs.map((tab) => ({ title: tab.props.title, icon: tab.props.icon }))),
+    );
+    check("the strip names its open tab", strip.props.value === "one", String(strip.props.value));
+    check("the strip has a change handler", !!strip.props.onTinycastChange?.$fn);
+    check(
+      "the open tab holds its fields and the closed one nothing",
+      tabs[0].children.length === 1 && tabs[1].children.length === 0,
+      JSON.stringify(tabs.map((tab) => tab.children.length)),
+    );
+
+    harness.dispatch("s1", strip.props.onTinycastChange.$fn, ["two"]);
+    await wait();
+    const switched = harness.call("globalThis.__tab");
+    check("a chosen tab reports its key", switched === "two", String(switched));
   });
 
   await run("Navigation push and pop", navigationSource, "view", async (harness) => {

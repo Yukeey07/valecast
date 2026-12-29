@@ -46,6 +46,8 @@ struct ExtensionScreen: Equatable {
     let fields: [RenderNode]
     /// The main column's draw order: loose fields and `Form.Section`s in the order they appear.
     let groups: [ExtensionFormGroup]
+    /// A `Form.Tabs` strip drawn above the fields, when the form has one.
+    let tabStrip: ExtensionTabStrip?
     /// A `Form.Sidebar`'s fields — the right column that draws after `fields`.
     let sidebar: [RenderNode]
     let isLoading: Bool
@@ -80,7 +82,8 @@ struct ExtensionScreen: Equatable {
     }
 
     static let empty = ExtensionScreen(
-        kind: .unsupported(""), root: nil, rows: [], items: [], fields: [], groups: [], sidebar: [],
+        kind: .unsupported(""), root: nil, rows: [], items: [], fields: [], groups: [], tabStrip: nil,
+        sidebar: [],
         isLoading: false,
         navigationTitle: nil, searchPlaceholder: nil, filtersLocally: false, searchTextHandler: nil,
         selectionHandler: nil, selectedItemID: nil, searchBarAccessory: nil, showsDetail: false,
@@ -153,13 +156,15 @@ struct ExtensionScreen: Equatable {
             self.items = items
             fields = []
             groups = []
+            tabStrip = nil
             sidebar = []
 
         case .form:
             let sidebarNode = root.children.first { $0.type == "Form.Sidebar" }
             sidebar = (sidebarNode?.children ?? [])
-                .filter { $0.type.hasPrefix("Form.") && $0.type != "Form.Section" }
+                .filter { $0.type.hasPrefix("Form.") && $0.type != "Form.Section" && $0.type != "Form.Tabs" }
             var groups: [ExtensionFormGroup] = []
+            var strip: ExtensionTabStrip?
             var loose: [RenderNode] = []
             func closeLoose() {
                 guard let first = loose.first else { return }
@@ -167,10 +172,31 @@ struct ExtensionScreen: Equatable {
                     ExtensionFormGroup(id: first.id, title: nil, subtitle: nil, icon: nil, fields: loose))
                 loose = []
             }
+            /// A tab's fields: a nested tab or section hands its own fields up, headers dropped.
+            func fieldsUnder(_ node: RenderNode) -> [RenderNode] {
+                node.children.flatMap { child in
+                    switch child.type {
+                    case "Form.Tab", "Form.Section": return fieldsUnder(child)
+                    default: return child.type.hasPrefix("Form.") ? [child] : []
+                    }
+                }
+            }
             for child in root.children {
                 switch child.type {
                 case "Form.Sidebar":
                     continue
+                case "Form.Tabs":
+                    let tabNodes = child.children.filter { $0.type == "Form.Tab" }
+                    strip = ExtensionTabStrip(
+                        node: child,
+                        open: child.string("value"),
+                        tabs: tabNodes.map {
+                            ExtensionTabStrip.Tab(
+                                id: $0.id, key: $0.string("id") ?? "", title: $0.string("title"),
+                                icon: $0.string("icon"))
+                        })
+                    // Only the open tab carries fields: the extension renders the rest empty.
+                    for tab in tabNodes { loose.append(contentsOf: fieldsUnder(tab)) }
                 case "Form.Section":
                     closeLoose()
                     groups.append(
@@ -183,6 +209,7 @@ struct ExtensionScreen: Equatable {
                 }
             }
             closeLoose()
+            self.tabStrip = strip
             self.groups = groups
             fields = groups.flatMap { $0.fields }
             rows = []
@@ -199,6 +226,7 @@ struct ExtensionScreen: Equatable {
             items = []
             fields = []
             groups = []
+            tabStrip = nil
             sidebar = []
             emptyView = nil
         }
@@ -206,7 +234,7 @@ struct ExtensionScreen: Equatable {
 
     private init(
         kind: Kind, root: RenderNode?, rows: [Row], items: [Item], fields: [RenderNode],
-        groups: [ExtensionFormGroup], sidebar: [RenderNode],
+        groups: [ExtensionFormGroup], tabStrip: ExtensionTabStrip?, sidebar: [RenderNode],
         isLoading: Bool, navigationTitle: String?, searchPlaceholder: String?, filtersLocally: Bool,
         searchTextHandler: String?, selectionHandler: String?, selectedItemID: String?,
         searchBarAccessory: RenderNode?, showsDetail: Bool, screenActions: RenderNode?,
@@ -218,6 +246,7 @@ struct ExtensionScreen: Equatable {
         self.items = items
         self.fields = fields
         self.groups = groups
+        self.tabStrip = tabStrip
         self.sidebar = sidebar
         self.isLoading = isLoading
         self.navigationTitle = navigationTitle
@@ -298,6 +327,23 @@ struct ExtensionScreen: Equatable {
         }
         walk(panel, section: nil, submenuTitle: nil)
         return result
+    }
+}
+
+/// A `Form.Tabs` strip: its tabs, the open one, and the node a click reports through.
+struct ExtensionTabStrip: Equatable {
+    /// The `Form.Tabs` node, so a click dispatches through the handler it carries.
+    let node: RenderNode
+    /// The `value` prop — the open tab's key, or nil when the extension left it open.
+    let open: String?
+    let tabs: [Tab]
+
+    struct Tab: Equatable, Identifiable {
+        let id: Int
+        /// The tab's own `id`, the key an `onChange` reports.
+        let key: String
+        let title: String?
+        let icon: String?
     }
 }
 

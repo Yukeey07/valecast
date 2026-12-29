@@ -333,6 +333,19 @@ Form.Description = Section("Form.Description");
 Form.Sidebar = Section("Form.Sidebar");
 // Valecast: groups a form's fields under a drawn header.
 Form.Section = Section("Form.Section");
+// Valecast: a form's tab strip. Swift draws the strip and reports the chosen tab
+// through the same handler slot a field uses.
+function FormTabs(props) {
+  return h(
+    "Form.Tabs",
+    { ...omit(props, ["children", "onChange"]), onTinycastChange: props.onChange },
+    props.children,
+  );
+}
+FormTabs.Tab = Section("Form.Tab");
+Form.Tabs = FormTabs;
+// The flat alias too: JSX reads `Form.Tab` beside `Form.Tabs`.
+Form.Tab = FormTabs.Tab;
 Form.LinkAccessory = Section("Form.LinkAccessory");
 // A form dropdown is a value-carrying field, unlike the search-bar dropdowns above.
 Form.Dropdown = makeField("Form.Dropdown", "");

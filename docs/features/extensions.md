@@ -339,6 +339,14 @@ screens hold (see [palette.md](palette.md)).
   `label` beside its box) rather than a squeezed label column beside floating controls. Without a
   `Form.Sidebar` child the form lays out exactly as before.
 
+  **`Form.Tabs` splits a form into tabs** (this fork's too). A `Form.Tab` carries an `id`, a
+  `title` and an optional `icon`; the app draws the strip — a pill per tab, the open one filled —
+  above the fields and reports a click through the `Form.Tabs` node's own `onChange`, the same
+  handler slot a field uses. The extension owns which tab is open: it renders fields inside the
+  open tab only and leaves the rest empty, so the fields the app sees are exactly the ones it
+  should focus. `value` names the open tab. A tab's own nested `Form.Section`s hand their fields up
+  (their headers are dropped) so a tab never draws a second header.
+
   **`Form.Section` groups a form's fields under a drawn header** (also this fork's). Its children
   draw under the section's `title` — semibold, flush left, with an optional `icon` before it (any
   `ImageLike`: a symbol name, an emoji, or an asset) — and an optional `subtitle` beneath. A header
@@ -724,7 +732,7 @@ interval floor instead of sixty.
 **Components**: `List` (+ `Item`, `Section`, `EmptyView`, `Item.Detail`, `Dropdown`), `Grid`
 (+ `Item`, `Section`, `EmptyView`, `Dropdown`), `Detail` (+ `Metadata` with `Label`, `Link`, `TagList`,
 `Separator`), `Form` (`TextField`, `PasswordField`, `TextArea`, `Checkbox`, `Dropdown`, `TagPicker`,
-`DatePicker`, `FilePicker`, `Separator`, `Description`, `Sidebar`, `Section`), `ActionPanel` (+ `Section`, `Submenu`) and
+`DatePicker`, `FilePicker`, `Separator`, `Description`, `Sidebar`, `Section`, `Tabs` (+ `Tab`)), `ActionPanel` (+ `Section`, `Submenu`) and
 `Action` with every convenience variant (`CopyToClipboard`, `Paste`, `OpenInBrowser`, `Open`, `OpenWith`,
 `ShowInFinder`, `Trash`, `Push`, `SubmitForm`, `PickDate`). Deprecated aliases (`ActionPanel.Item`,
 `Form.DropdownItem`, `CopyToClipboardAction`, …) are present too: shipped bundles still use them.

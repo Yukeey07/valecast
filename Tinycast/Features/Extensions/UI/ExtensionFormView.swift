@@ -29,6 +29,16 @@ struct ExtensionFormView: View {
     }
 
     var body: some View {
+        VStack(alignment: .leading, spacing: 0) {
+            if let strip = screen.tabStrip {
+                tabStripView(strip)
+            }
+            formScroll
+        }
+    }
+
+    /// The fields, with the palette's focus, scroll and selection rules.
+    private var formScroll: some View {
         ScrollViewReader { proxy in
             ScrollView {
                 HStack(alignment: .top, spacing: 0) {
@@ -144,6 +154,62 @@ struct ExtensionFormView: View {
     /// A sidebar form's column is a checklist, so it reads tighter than a labelled form's rows.
     private var rowPitch: CGFloat {
         screen.sidebar.isEmpty ? form.rowSpacing : form.checklistRowSpacing
+    }
+
+    /// The tab strip: a pill per tab, the open one filled, a hairline under the row.
+    @ViewBuilder
+    private func tabStripView(_ strip: ExtensionTabStrip) -> some View {
+        ScrollView(.horizontal) {
+            HStack(spacing: metrics.spacing.xxs) {
+                ForEach(strip.tabs) { tab in
+                    tabPill(tab, isOpen: tab.key == strip.open, strip: strip)
+                }
+            }
+            .padding(.horizontal, screen.sidebar.isEmpty ? 0 : form.mainColumnInset)
+            .padding(.vertical, metrics.spacing.sm)
+        }
+        .hideNativeScrollers()
+        .overlay(alignment: .bottom) {
+            Rectangle()
+                .fill(Theme.Colors.separator)
+                .frame(height: 1)
+        }
+    }
+
+    /// One tab: its icon and title, the open one filled. A click reports through the strip's own
+    /// handler, so the extension decides what an open tab renders — the same slot a field uses.
+    private func tabPill(
+        _ tab: ExtensionTabStrip.Tab, isOpen: Bool, strip: ExtensionTabStrip
+    ) -> some View {
+        HStack(spacing: metrics.spacing.xs) {
+            if let icon = tab.icon, !icon.isEmpty,
+                let resolved = ExtensionImage.sectionIcon(
+                    .string(icon), assetsPath: assetsPath, isDark: isDark)
+            {
+                ExtensionIconView(resolved: resolved, size: form.tabIconSize)
+            }
+            if let title = tab.title, !title.isEmpty {
+                Text(title)
+                    .font(metrics.typography.rowTitle)
+                    .fontWeight(isOpen ? .semibold : .regular)
+                    .foregroundStyle(isOpen ? Theme.Colors.textPrimary : Theme.Colors.textSecondary)
+                    .lineLimit(1)
+            }
+        }
+        .padding(.horizontal, metrics.spacing.sm)
+        .padding(.vertical, metrics.spacing.xs)
+        .background {
+            if isOpen {
+                RoundedRectangle(cornerRadius: metrics.radius.row, style: .continuous)
+                    .fill(ExtensionColors.fieldFill)
+            }
+        }
+        .contentShape(Rectangle())
+        .onTapGesture { onChange(strip.node, tab.key) }
+        .accessibilityElement(children: .ignore)
+        .accessibilityLabel(Text(tab.title ?? ""))
+        .accessibilityAddTraits(isOpen ? [.isButton, .isSelected] : .isButton)
+        .accessibilityAction { onChange(strip.node, tab.key) }
     }
 
     /// `index` is nil for a field nothing lands on — a separator, a description, an accessory.

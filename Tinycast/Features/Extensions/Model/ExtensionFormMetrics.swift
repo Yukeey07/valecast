@@ -41,6 +41,8 @@ struct ExtensionFormMetrics {
     var sectionTopSpacing: CGFloat { scaled(10) }
     /// The header's icon box; the symbol inside it draws at a fraction of this.
     var sectionIconSize: CGFloat { scaled(22) }
+    /// A tab's icon is a step down from a header's.
+    var tabIconSize: CGFloat { scaled(18) }
     /// The gap between one labelled row and the next, tuned by eye rather than derived.
     var rowSpacing: CGFloat { scaled(18) }
     /// A sidebar form's main column is a checklist, so its rows read tighter than a labelled form's.
