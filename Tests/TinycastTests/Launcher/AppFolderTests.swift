@@ -95,6 +95,19 @@ import Testing
         if let scratch { scratch.defaults.removePersistentDomain(forName: scratch.name) }
     }
 
+    /// A folder stored before aliases existed answered to its name: it keeps working, under that alias.
+    @Test func aFolderStoredBeforeAliasesAnsweredToItsName() throws {
+        let legacy = Data(
+            #"[{"name":"dev","id":"9FFD490B-1F4B-419A-A731-986C880B20AF","apps":["com.superlogical.rex"]}]"#
+                .utf8)
+        let folders = try JSONDecoder().decode([AppFolder].self, from: legacy)
+        #expect(folders.count == 1)
+        #expect(folders.first?.alias == "dev", "the name it answered to becomes its alias")
+        #expect(folders.first?.apps == ["com.superlogical.rex"])
+        #expect(folders.first?.folders.isEmpty == true, "a folder stored before file folders has none")
+        #expect(AppFolder.folder(answering: "dev", in: folders)?.name == "dev")
+    }
+
     /// A file folder offers its apps and what its Finder aliases point at — nothing else.
     @Test func aFileFolderOffersItsAppsAndWhatItsAliasesPointAt() throws {
         let root = FileManager.default.temporaryDirectory
