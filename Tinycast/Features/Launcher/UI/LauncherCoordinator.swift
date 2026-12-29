@@ -65,12 +65,11 @@ final class LauncherCoordinator {
     func launch(
         _ app: AppEntry, searchQuery: String? = nil, arguments: [String: String] = [:]
     ) {
-        // A folder row opens the folder's own page in the palette; nothing else about a launch applies.
+        // A folder row opens the folder's own page in the palette; a locked one asks before it does.
         if app.kind == .folder {
             guard let id = AppFolder.id(fromEntryID: app.id), let folder = core.appFolders.folder(id: id)
             else { return }
-            core.palette.openFolder = folder
-            core.palette.push(mode: .folder)
+            core.folderUnlock.open(folder) { [weak core] in core?.showFolderPage(folder) }
             return
         }
         // A category word is no search for the row: learning it would rank the row under "s".

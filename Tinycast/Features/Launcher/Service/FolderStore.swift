@@ -63,6 +63,11 @@ final class FolderStore {
         update(id) { $0.alias = alias }
     }
 
+    /// Locking is the safe direction, so it needs no confirmation; the unlock happens in the launcher.
+    func setLocked(_ id: UUID, locked: Bool) {
+        update(id) { $0.isLocked = locked }
+    }
+
     func remove(_ id: UUID) {
         guard folders.contains(where: { $0.id == id }) else { return }
         folders.removeAll { $0.id == id }

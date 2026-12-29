@@ -232,7 +232,7 @@ struct AppEntry: Identifiable, Hashable, Sendable {
             return .tile(symbol: symbolName ?? CustomCommand.sfSymbol, tint: SettingsTab.commands.tint)
         case .meeting: return .tile(symbol: symbolName ?? "video.fill", tint: SettingsTab.calendar.tint)
         case .folder:
-            return .tile(symbol: "folder.fill", tint: SettingsTab.appFolders.tint)
+            return .tile(symbol: symbolName ?? "folder.fill", tint: SettingsTab.appFolders.tint)
         case .application, .systemSettings, .appleShortcut, .extensionCommand:
             return .symbol(symbolName ?? "questionmark")
         }
@@ -369,6 +369,7 @@ final class AppIndex {
         let rankingRevision: Int
         let aliasRevision: Int
         let folderRevision: Int
+        let lockRevision: Int
         let sensitivity: SearchSensitivity
     }
 
@@ -423,18 +424,20 @@ final class AppIndex {
     private let ranking: LauncherRankingStore
     private let aliases: AliasStore
     private let folders: FolderStore
+    private let locks: FolderLockStore
     private let systemLanguages: () -> [String]
     private var settings: AppSettings?
     /// Fires after every scan, even unchanged: LaunchServices can trail a deletion by seconds.
     @ObservationIgnored var onScan: (() -> Void)?
 
     init(
-        ranking: LauncherRankingStore, aliases: AliasStore, folders: FolderStore,
+        ranking: LauncherRankingStore, aliases: AliasStore, folders: FolderStore, locks: FolderLockStore,
         systemLanguages: @escaping () -> [String] = { SystemLanguages.preferred }
     ) {
         self.ranking = ranking
         self.aliases = aliases
         self.folders = folders
+        self.locks = locks
         self.systemLanguages = systemLanguages
     }
 
@@ -811,15 +814,18 @@ final class AppIndex {
     private var sensitivity: SearchSensitivity { settings?.rootSearchSensitivity ?? .default }
 
     /// The row a folder's alias answers with: the folder itself, so the launcher shows one row and the
-    /// window it opens holds the apps.
+    /// window it opens holds the apps. A locked folder says so, and wears a padlock instead of a folder.
     func folderEntry(_ folder: AppFolder, visibility: VisibilityStore) -> AppEntry {
         let count = items(in: folder, visibility: visibility).count
+        let locked = locks.isLocked(folder) && !locks.isOpen(folder)
+        let apps = count == 1 ? String(localized: "1 app") : String(localized: "\(count) apps")
         return AppEntry(
             id: AppFolder.entryID(folder.id),
             name: folder.name.isEmpty ? folder.alias : folder.name,
             // A folder has no file of its own: nothing reads this — it cannot be revealed or dragged.
             url: FileManager.default.homeDirectoryForCurrentUser, bundleID: nil, kind: .folder,
-            subtitle: count == 1 ? String(localized: "1 app") : String(localized: "\(count) apps"))
+            subtitle: locked ? String(localized: "Locked · \(apps)") : apps,
+            symbolName: locked ? "lock.fill" : nil)
     }
 
     /// The rows a folder holds: the apps picked for it, then what its file folders offer, deduped by
@@ -861,7 +867,8 @@ final class AppIndex {
     private func matchKey(_ query: String, limit: Int) -> MatchKey {
         MatchKey(
             query: query, limit: limit, entriesRevision: entriesRevision, rankingRevision: ranking.revision,
-            aliasRevision: aliases.revision, folderRevision: folders.revision, sensitivity: sensitivity)
+            aliasRevision: aliases.revision, folderRevision: folders.revision,
+            lockRevision: locks.revision, sensitivity: sensitivity)
     }
 
     private func rank(_ q: String, limit: Int) -> [AppEntry] {

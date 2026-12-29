@@ -632,7 +632,8 @@ struct QuicklinkCoordinatorTests {
             let aliases = AliasStore(defaults: defaults.defaults)
             appIndex = AppIndex(
                 ranking: ranking, aliases: aliases,
-                folders: FolderStore(defaults: defaults.defaults))
+                folders: FolderStore(defaults: defaults.defaults),
+                locks: FolderLockStore(storage: InMemoryPINStorage()))
             coordinator = QuicklinkCoordinator(
                 store: store, settings: settings, appIndex: appIndex,
                 hotKeys: HotKeyManager(defaults: defaults.defaults, center: FakeHotKeyCenter()),

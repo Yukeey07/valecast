@@ -12,15 +12,19 @@ struct AppFolder: Identifiable, Codable, Equatable, Sendable {
     var apps: [String]
     /// File folders on disk whose apps and Finder aliases join the folder.
     var folders: [String]
+    /// Locked folders ask for Touch ID or the PIN before their page opens or their contents are shown.
+    var isLocked: Bool
 
     init(
-        id: UUID = UUID(), name: String, alias: String = "", apps: [String] = [], folders: [String] = []
+        id: UUID = UUID(), name: String, alias: String = "", apps: [String] = [], folders: [String] = [],
+        isLocked: Bool = false
     ) {
         self.id = id
         self.name = name
         self.alias = alias
         self.apps = apps
         self.folders = folders
+        self.isLocked = isLocked
     }
 
     /// A folder stored before aliases existed answered to its name, so that becomes its alias; one
@@ -32,6 +36,7 @@ struct AppFolder: Identifiable, Codable, Equatable, Sendable {
         alias = try container.decodeIfPresent(String.self, forKey: .alias) ?? name
         apps = try container.decodeIfPresent([String].self, forKey: .apps) ?? []
         folders = try container.decodeIfPresent([String].self, forKey: .folders) ?? []
+        isLocked = try container.decodeIfPresent(Bool.self, forKey: .isLocked) ?? false
     }
 }
 

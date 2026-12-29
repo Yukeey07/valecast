@@ -33,6 +33,15 @@ struct AppFoldersSettingsView: View {
             } footer: {
                 Text("Type a folder's alias in the launcher to open its page.")
             }
+            Section {
+                FolderPINRows()
+            } header: {
+                Text("Unlock PIN")
+            } footer: {
+                Text(
+                    "A locked folder opens with Touch ID or the Mac's password; a PIN is the way in when neither is to hand."
+                )
+            }
         }
         .formStyle(.grouped)
         .releasesFocusOnOutsideClick()
@@ -60,6 +69,8 @@ private struct LauncherFolderRow: View {
     @Environment(FolderStore.self) private var store
     @Environment(AppIndex.self) private var appIndex
     @Environment(VisibilityStore.self) private var visibility
+    @Environment(FolderLockStore.self) private var locks
+    @Environment(FolderUnlockCoordinator.self) private var unlock
 
     /// The folder as the launcher's row: what the icon, the visibility store and the shortcut key on.
     private var entry: AppEntry { appIndex.folderEntry(folder, visibility: visibility) }
@@ -83,6 +94,20 @@ private struct LauncherFolderRow: View {
                 ShortcutRecorder(action: action)
             }
             LauncherVisibilityToggle(entry: entry)
+            Button {
+                if folder.isLocked {
+                    // Taking the lock off for good proves identity first; putting it on never asks.
+                    unlock.confirm(folder) { store.setLocked(folder.id, locked: false) }
+                } else {
+                    store.setLocked(folder.id, locked: true)
+                    locks.forget(folder.id)
+                }
+            } label: {
+                Image(systemName: folder.isLocked ? "lock.fill" : "lock.open")
+            }
+            .buttonStyle(.borderless)
+            .help(folder.isLocked ? "Locked — opens with Touch ID or the PIN" : "Not locked")
+            .accessibilityLabel(folder.isLocked ? "Remove the lock on \(title)" : "Lock \(title)")
             Button(role: .destructive) {
                 store.remove(folder.id)
             } label: {
@@ -185,20 +210,116 @@ private struct FolderContentsRows: View {
     let folder: AppFolder
 
     @Environment(FolderStore.self) private var store
+    @Environment(FolderLockStore.self) private var locks
+    @Environment(FolderUnlockCoordinator.self) private var unlock
 
     /// Read back from the store: the row above was handed a snapshot of it.
     private var current: AppFolder { store.folder(id: folder.id) ?? folder }
 
     var body: some View {
         let folder = current
-        FolderNameRow(folder: folder)
-        ForEach(folder.apps, id: \.self) { bundleID in
-            FolderAppRow(folder: folder, bundleID: bundleID)
+        if folder.isLocked, !locks.isOpen(folder) {
+            SettingsRow(title: "Locked", subtitle: "Unlock to see and edit this folder's apps") {
+                Image(systemName: "lock.fill")
+                    .foregroundStyle(.secondary)
+            } trailing: {
+                Button("Unlock") {
+                    unlock.confirm(folder) { locks.markOpen(folder.id) }
+                }
+            }
+        } else {
+            FolderNameRow(folder: folder)
+            ForEach(folder.apps, id: \.self) { bundleID in
+                FolderAppRow(folder: folder, bundleID: bundleID)
+            }
+            ForEach(folder.folders, id: \.self) { path in
+                FolderSourceRow(folder: folder, path: path)
+            }
+            FolderAddRows(folder: folder)
         }
-        ForEach(folder.folders, id: \.self) { path in
-            FolderSourceRow(folder: folder, path: path)
+    }
+}
+
+/// Setting, changing and removing the PIN a locked folder can be opened with. Changing or removing it
+/// asks for the PIN that is already set — it is the one credential this pane can check by itself.
+private struct FolderPINRows: View {
+    @Environment(FolderLockStore.self) private var locks
+    @State private var currentPIN = ""
+    @State private var newPIN = ""
+    @State private var message: String?
+
+    private var isUsable: Bool { newPIN.count >= 4 && newPIN.allSatisfy(\.isNumber) }
+
+    var body: some View {
+        if locks.hasPIN {
+            SettingsEditorField("Current PIN") {
+                SecureField("Current PIN", text: $currentPIN)
+                    .settingsEditorTextField()
+            }
+            SettingsEditorField("New PIN") {
+                SecureField("New PIN", text: $newPIN)
+                    .settingsEditorTextField()
+            }
+            buttons {
+                Button("Remove PIN") {
+                    guard verifyCurrent() else { return }
+                    locks.removePIN()
+                    clear()
+                    message = String(localized: "PIN removed. Locked folders now ask for the Mac's password.")
+                }
+                Button("Change PIN") {
+                    guard verifyCurrent(), requireUsablePIN() else { return }
+                    locks.setPIN(newPIN)
+                    clear()
+                    message = String(localized: "PIN changed.")
+                }
+            }
+        } else {
+            SettingsEditorField("New PIN") {
+                SecureField("New PIN", text: $newPIN)
+                    .settingsEditorTextField()
+            }
+            buttons {
+                Button("Set PIN") {
+                    guard requireUsablePIN() else { return }
+                    locks.setPIN(newPIN)
+                    clear()
+                    message = String(localized: "PIN set.")
+                }
+            }
         }
-        FolderAddRows(folder: folder)
+        if let message {
+            Text(message)
+                .foregroundStyle(.secondary)
+        }
+    }
+
+    private func buttons<Content: View>(@ViewBuilder content: () -> Content) -> some View {
+        HStack(spacing: Theme.Spacing.md) {
+            Spacer(minLength: 0)
+            content()
+        }
+    }
+
+    private func verifyCurrent() -> Bool {
+        guard locks.verify(currentPIN) else {
+            message = String(localized: "That isn't the current PIN.")
+            return false
+        }
+        return true
+    }
+
+    private func requireUsablePIN() -> Bool {
+        guard isUsable else {
+            message = String(localized: "Use at least 4 digits.")
+            return false
+        }
+        return true
+    }
+
+    private func clear() {
+        currentPIN = ""
+        newPIN = ""
     }
 }
 

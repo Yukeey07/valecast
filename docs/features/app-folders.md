@@ -24,6 +24,26 @@ carries, in the same order.
 - Name is a label only, and it is edited by unfolding — the line shows the name, the alias is what the
   launcher answers to. Deleting a folder never touches the apps or the folders on disk it pointed at.
 
+## Locked folders
+
+A folder can be locked — the padlock on its line in the pane. A locked folder asks for **Touch ID**
+(which the system backs with the Mac's own password) or the **PIN** set in the pane's *Unlock PIN*
+section, before its page opens in the launcher and before its contents can be seen in Settings.
+
+- Locking is total inside the app: the launcher's row for a locked folder wears a padlock instead of a
+  folder and says `Locked · N apps`, its page is only pushed once the question is answered, and its
+  Settings contents are a single `Unlock` row until it is. Opening it from a shortcut asks the same way.
+- The unlock lasts **for the run of the app only**; quitting relocks everything. Pressing the padlock
+  on relocks at once; pressing it off (removing the lock for good) asks first.
+- With no PIN set, the system prompt is the only path. With a PIN set, the unlock window offers both:
+  the PIN field and *Unlock with Touch ID*.
+- The PIN is **one for the whole app**, at least four digits, and changing or removing it asks for the
+  current one.
+- It is a convenience code, not a second strong credential: it is stored as a salted SHA-256 hash
+  (100 000 rounds) in the login keychain under the scope `folder-lock-pin`, never as digits — but a
+  four-digit code is guessable by anyone who can brute-force that record, so Touch ID or the Mac's
+  password is the path that actually protects the folder.
+
 ## File folders
 
 A file folder is stored as its path and read **when the folder is opened**, not when it is added, so
@@ -83,8 +103,14 @@ the launcher's configuration.
 
 `AppFolderTests` covers the alias rule (whole alias, trimmed, case-insensitive; the name is not a
 query), folders dropped for having no alias or a repeated one, ordering, duplicate adds, the move
-bounds, the cross-process re-read, the store round trip, the row-id round trip, and what a file folder
-offers (apps only, by name, symlinks resolved, hidden files and plain files skipped).
+bounds, the cross-process re-read, the store round trip, the row-id round trip, the folder-shortcut
+round trip, and what a file folder offers (apps only, by name, symlinks resolved, hidden files and
+plain files skipped).
+
+`FolderLockTests` covers the lock itself: a PIN kept as a salted hash that matches only itself (and
+never twice the same record), setting/verifying/changing/removing it, a second store reading the same
+storage, an unlock that lasts the run and a lock that forgets it, and a folder stored before locks
+existed reading as unlocked.
 
 `AppInstallationTests` runs the real index over scratch `.app` fixtures:
 `aFolderAliasAnswersWithTheFolderItself` (one folder row, its name and count, the row pointing back at

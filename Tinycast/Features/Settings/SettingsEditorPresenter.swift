@@ -397,6 +397,8 @@ extension View {
             .environment(core.visibility)
             .environment(core.aliases)
             .environment(core.appFolders)
+            .environment(core.folderLocks)
+            .environment(core.folderUnlock)
             .environment(core.fallbacks)
             .environment(core.customCommands)
             .environment(core.customCommandCoordinator)

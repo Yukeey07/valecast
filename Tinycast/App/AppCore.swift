@@ -45,6 +45,7 @@ final class AppCore {
     let visibility = VisibilityStore()
     let aliases = AliasStore()
     let appFolders = FolderStore()
+    let folderLocks = FolderLockStore()
     let fallbacks = FallbackStore()
     let calcHistory = CalculatorHistoryStore()
     let currencyRates = CurrencyRateStore()
@@ -282,6 +283,8 @@ final class AppCore {
         chats: aiChats, settings: settings, appIndex: appIndex,
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
         core: self)
+    @ObservationIgnored private(set) lazy var folderUnlock = FolderUnlockCoordinator(
+        locks: folderLocks, activation: activationPolicy)
     @ObservationIgnored private(set) lazy var planUsageCoordinator = PlanUsageCoordinator(
         monitor: planUsage, settings: settings, aiSettings: aiSettings, installedAI: installedAI,
         subscription: chatGPTSubscription, core: self)
@@ -324,7 +327,7 @@ final class AppCore {
         self.chatHistory = chatHistory
         supportReminders = SupportReminderStore(settings: settings)
         aiChats = AIChatSurfacesState(history: chatHistory)
-        appIndex = AppIndex(ranking: launcherRanking, aliases: aliases, folders: appFolders)
+        appIndex = AppIndex(ranking: launcherRanking, aliases: aliases, folders: appFolders, locks: folderLocks)
         let clipboardManager = ClipboardManager(store: clipboardStore, settings: settings)
         self.clipboardManager = clipboardManager
         snippetsStore = SnippetsStore(repository: Self.snippetsRepository(for: settings))
@@ -610,9 +613,14 @@ final class AppCore {
         }
     }
 
-    /// A folder's shortcut: the palette comes up on that folder's page, like the folder row does.
+    /// A folder's shortcut: the palette comes up on that folder's page, locked folders asking first.
     func openFolderFromShortcut(id: UUID) {
         guard let folder = appFolders.folder(id: id) else { return }
+        folderUnlock.open(folder) { [weak self] in self?.showFolderPage(folder) }
+    }
+
+    /// The folder's own page, with the palette brought up on it: both ways in land here.
+    func showFolderPage(_ folder: AppFolder) {
         palette.openFolder = folder
         paletteCoordinator.showPalette(mode: .folder)
     }

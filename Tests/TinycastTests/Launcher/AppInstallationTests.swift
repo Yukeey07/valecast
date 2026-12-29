@@ -280,6 +280,28 @@ struct AppInstallationTests {
         #expect(!launcher.results("dev").entries.contains { $0.kind == .folder })
     }
 
+    /// A locked folder's row says so and wears a padlock, until this run of the app opens it.
+    @Test func aLockedFolderRowSaysSo() async throws {
+        let launcher = try Launcher()
+        let app = launcher.root.appending(path: "Photos.app", directoryHint: .isDirectory)
+        try Self.writeApp(at: app, id: "com.example.photos", version: "1.0")
+        await launcher.scan(scopes: [app])
+
+        let folder = launcher.folders.add()
+        launcher.folders.setAlias(folder.id, to: "private")
+        launcher.folders.add("com.example.photos", to: folder.id)
+        launcher.folders.setLocked(folder.id, locked: true)
+
+        let row = try #require(launcher.results("private").entries.first)
+        #expect(row.subtitle == "Locked · 1 app")
+        #expect(row.symbolName == "lock.fill", "a locked folder wears the padlock, not the folder")
+
+        launcher.locks.markOpen(folder.id)
+        let opened = try #require(launcher.results("private").entries.first)
+        #expect(opened.subtitle == "1 app", "an opened folder is an ordinary folder row")
+        #expect(opened.symbolName == nil)
+    }
+
     /// A file folder in a folder: the apps inside it join the list, indexed or not.
     @Test func aFileFolderInsideAFolderContributesItsApps() async throws {
         let launcher = try Launcher()
@@ -351,6 +373,7 @@ struct AppInstallationTests {
         let ranking: LauncherRankingStore
         let aliases: AliasStore
         let folders: FolderStore
+        let locks: FolderLockStore
         let visibility: VisibilityStore
         let favorites: FavoritesStore
         let index: AppIndex
@@ -363,15 +386,16 @@ struct AppInstallationTests {
             ranking = LauncherRankingStore(fileURL: root.appending(path: "ranking.json"))
             aliases = AliasStore(defaults: defaults)
             folders = FolderStore(defaults: defaults)
+            locks = FolderLockStore(storage: InMemoryPINStorage())
             visibility = VisibilityStore(defaults: defaults)
             favorites = FavoritesStore(defaults: defaults)
             hotKeys = HotKeyManager(defaults: defaults)
             if let systemLanguages {
                 index = AppIndex(
-                    ranking: ranking, aliases: aliases, folders: folders,
+                    ranking: ranking, aliases: aliases, folders: folders, locks: locks,
                     systemLanguages: { systemLanguages })
             } else {
-                index = AppIndex(ranking: ranking, aliases: aliases, folders: folders)
+                index = AppIndex(ranking: ranking, aliases: aliases, folders: folders, locks: locks)
             }
         }
 
