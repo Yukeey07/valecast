@@ -115,7 +115,7 @@ struct ExtensionFormView: View {
                     }
                     HStack(spacing: metrics.spacing.sm) {
                         if let icon = group.icon, !icon.isEmpty,
-                            let resolved = ExtensionImage.resolve(
+                            let resolved = ExtensionImage.sectionIcon(
                                 .string(icon), assetsPath: assetsPath, isDark: isDark)
                         {
                             ExtensionIconView(resolved: resolved, size: form.sectionIconSize)

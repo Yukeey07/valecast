@@ -46,7 +46,7 @@ struct ExtensionFormMetrics {
     /// A sidebar form's main column is a checklist, so its rows read tighter than a labelled form's.
     var checklistRowSpacing: CGFloat { scaled(12) }
     /// Room between the main column's text and the panel's edge; only a sidebar form asks for it.
-    var mainColumnInset: CGFloat { scaled(14) }
+    var mainColumnInset: CGFloat { scaled(22) }
     /// The gap a separator adds on each side, so a group reads apart from the one before it.
     var separatorSpacing: CGFloat { scaled(4) }
     /// Room above the first row and below the last, so neither touches the bars.

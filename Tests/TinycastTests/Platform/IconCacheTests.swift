@@ -225,6 +225,19 @@ struct IconCacheTests {
 
     // MARK: Style
 
+    @Test func aSectionIconReadsABareNameAsASymbol() {
+        #expect(ExtensionImage.sectionIcon(.string("ruler"), assetsPath: nil, isDark: false)?.source == .symbol("ruler"))
+        #expect(ExtensionImage.sectionIcon(.string("checklist"), assetsPath: nil, isDark: false)?.source == .symbol("checklist"))
+        // Short names are symbols too, rather than the letters they'd otherwise draw as.
+        #expect(ExtensionImage.sectionIcon(.string("star"), assetsPath: nil, isDark: false)?.source == .symbol("star"))
+        // A mark that isn't a symbol keeps the glyph path, and an asset stays a file.
+        #expect(ExtensionImage.sectionIcon(.string("▪"), assetsPath: nil, isDark: false)?.source == .glyph("▪"))
+        #expect(
+            ExtensionImage.sectionIcon(.string("icon.png"), assetsPath: "/tmp/assets", isDark: false)?.source
+                == .file("/tmp/assets/icon.png"))
+        #expect(ExtensionImage.sectionIcon(.string("nope-nope-nope"), assetsPath: nil, isDark: false) == nil)
+    }
+
     @Test func aRestyleDropsTheCacheAndMovesTheGeneration() {
         let before = IconCache.style.generation
         let warm = IconCache.symbolIcon(named: "star")

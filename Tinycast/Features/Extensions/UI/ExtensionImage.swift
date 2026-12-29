@@ -58,6 +58,19 @@ enum ExtensionImage {
         }
     }
 
+    /// A `Form.Section`'s icon: any `ImageLike`, with a bare name read as a symbol.
+    /// A header is authored as `icon="checklist"`, which no other slot means, and a
+    /// symbol is tried first so a short name draws as a glyph rather than its letters.
+    static func sectionIcon(_ value: RenderValue?, assetsPath: String?, isDark: Bool) -> Resolved? {
+        if case .string(let name)? = value, !name.isEmpty,
+            NSImage(systemSymbolName: SystemSymbolName.resolve(name, isDark: isDark), accessibilityDescription: nil)
+                != nil
+        {
+            return Resolved(source: .symbol(name))
+        }
+        return resolve(value, assetsPath: assetsPath, isDark: isDark)
+    }
+
     /// Always resolves: a destructive action with no tint takes red, as a native menu does.
     static func actionIcon(
         _ value: RenderValue?, assetsPath: String?, isDark: Bool, isDestructive: Bool
