@@ -85,9 +85,11 @@ private struct TouchIDFooterButton: View {
         Button(action: action) {
             Image(systemName: "touchid")
                 .font(.system(size: 13))
-                .foregroundStyle(Theme.Colors.textSecondary)
-                .frame(width: metrics.size.menuButton, height: metrics.size.menuButton)
-                .background(Circle().fill(hovered ? Theme.Colors.rowHover : Color.clear))
+                .foregroundStyle(.primary)
+                .frame(width: metrics.size.menuButton + 8, height: metrics.size.menuButton + 8)
+                .background(
+                    Circle().fill(hovered ? Theme.Colors.rowHover : Theme.Colors.controlSurface))
+                .overlay(Circle().strokeBorder(Theme.Colors.cardStroke, lineWidth: 1))
                 .contentShape(.circle)
         }
         .buttonStyle(.plain)

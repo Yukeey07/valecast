@@ -33,9 +33,21 @@ struct PINKeyMonitor: NSViewRepresentable {
 
         private var monitor: Any?
 
+        /// TEMPORARY: `VALECAST_KEY_DEBUG=1` in the environment logs every key this monitor sees, so a
+        /// keypad that stays empty can be told apart from keys that never arrive. Remove with the log.
+        private static var debugEnabled: Bool {
+            ProcessInfo.processInfo.environment["VALECAST_KEY_DEBUG"] != nil
+        }
+
+        private static func log(_ message: String) {
+            guard debugEnabled else { return }
+            NSLog("[valecast-keys] \(message)")
+        }
+
         override func viewDidMoveToWindow() {
             super.viewDidMoveToWindow()
             guard let window else {
+                Self.log("monitor view left its window")
                 teardown()
                 return
             }
@@ -50,8 +62,15 @@ struct PINKeyMonitor: NSViewRepresentable {
 
         private func installMonitor(for window: NSWindow) {
             guard monitor == nil else { return }
+            Self.log("monitor installed in '\(window.title)' (key=\(window.isKeyWindow))")
             monitor = NSEvent.addLocalMonitorForEvents(matching: .keyDown) { [weak self] event in
-                guard let self, event.window === window else { return event }
+                guard let self else { return event }
+                let mine = event.window === window
+                let responder = event.window?.firstResponder.map { String(describing: type(of: $0)) }
+                Self.log(
+                    "key \(event.keyCode) chars=\(event.charactersIgnoringModifiers ?? "nil") "
+                        + "mine=\(mine) responder=\(responder ?? "nil")")
+                guard mine else { return event }
                 if Self.deleteKeyCodes.contains(event.keyCode) {
                     guard onDelete != nil else { return event }
                     onDelete?()
@@ -59,6 +78,7 @@ struct PINKeyMonitor: NSViewRepresentable {
                 }
                 let digits = (event.charactersIgnoringModifiers ?? "").filter(\.isNumber)
                 guard !digits.isEmpty else { return event }
+                Self.log("taking \(digits)")
                 for digit in digits { onDigit?(digit) }
                 return nil
             }
