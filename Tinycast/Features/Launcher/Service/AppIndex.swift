@@ -357,6 +357,7 @@ final class AppIndex {
         let entriesRevision: Int
         let rankingRevision: Int
         let aliasRevision: Int
+        let folderRevision: Int
         let sensitivity: SearchSensitivity
     }
 
@@ -410,17 +411,19 @@ final class AppIndex {
     private var refreshPending = false
     private let ranking: LauncherRankingStore
     private let aliases: AliasStore
+    private let folders: FolderStore
     private let systemLanguages: () -> [String]
     private var settings: AppSettings?
     /// Fires after every scan, even unchanged: LaunchServices can trail a deletion by seconds.
     @ObservationIgnored var onScan: (() -> Void)?
 
     init(
-        ranking: LauncherRankingStore, aliases: AliasStore,
+        ranking: LauncherRankingStore, aliases: AliasStore, folders: FolderStore,
         systemLanguages: @escaping () -> [String] = { SystemLanguages.preferred }
     ) {
         self.ranking = ranking
         self.aliases = aliases
+        self.folders = folders
         self.systemLanguages = systemLanguages
     }
 
@@ -766,6 +769,15 @@ final class AppIndex {
             favoritesRevision: favorites.revision, hotKeysRevision: hotKeys.revision,
             showsSuggestions: showsSuggestions, minute: Int(usage.now.timeIntervalSince1970 / 60))
         return resultsMemo.value(for: key) {
+            // A folder answers its own name whole: the query is the folder, so it lists exactly the
+            // apps the folder holds, in the order it holds them.
+            if let folder = folders.folder(named: q) {
+                let entries = folder.apps.compactMap { bundleID in
+                    searchEntries.first { $0.bundleID == bundleID }
+                }
+                .filter(visibility.isVisible)
+                return Results(entries: entries, matchCount: entries.count)
+            }
             // Filtering stays downstream of `matches` so that memo is never keyed on hidden state.
             let matched = searchResults(q)
             let visible = matched.entries.filter(visibility.isVisible)
@@ -792,7 +804,7 @@ final class AppIndex {
     private func matchKey(_ query: String, limit: Int) -> MatchKey {
         MatchKey(
             query: query, limit: limit, entriesRevision: entriesRevision, rankingRevision: ranking.revision,
-            aliasRevision: aliases.revision, sensitivity: sensitivity)
+            aliasRevision: aliases.revision, folderRevision: folders.revision, sensitivity: sensitivity)
     }
 
     private func rank(_ q: String, limit: Int) -> [AppEntry] {

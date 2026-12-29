@@ -396,6 +396,7 @@ extension View {
             .environment(core.hotKeys)
             .environment(core.visibility)
             .environment(core.aliases)
+            .environment(core.appFolders)
             .environment(core.fallbacks)
             .environment(core.customCommands)
             .environment(core.customCommandCoordinator)

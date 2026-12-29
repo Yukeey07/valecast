@@ -23,6 +23,7 @@ extension View {
             .environment(core.favorites)
             .environment(core.visibility)
             .environment(core.aliases)
+            .environment(core.appFolders)
             .environment(core.fallbacks)
             .environment(core.calcHistory)
             .environment(core.currencyRates)

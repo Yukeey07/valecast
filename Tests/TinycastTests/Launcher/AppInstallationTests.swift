@@ -241,6 +241,31 @@ struct AppInstallationTests {
         #expect(indexed.name == "SystemLanguageFixture")
     }
 
+    /// A folder is a query: typing its whole name lists exactly the apps it holds, in its order.
+    @Test func aFolderNameListsExactlyTheAppsItHolds() async throws {
+        let launcher = try Launcher()
+        let xcode = launcher.root.appending(path: "Xcode.app", directoryHint: .isDirectory)
+        let rider = launcher.root.appending(path: "Rider.app", directoryHint: .isDirectory)
+        try Self.writeApp(at: xcode, id: "com.example.xcode", version: "1.0")
+        try Self.writeApp(at: rider, id: "com.example.rider", version: "1.0")
+        await launcher.scan(scopes: [xcode, rider])
+
+        let folder = launcher.folders.add()
+        launcher.folders.rename(folder.id, to: "dev")
+        // Added in the order the folder should list them, which is not the index's own order.
+        launcher.folders.add("com.example.rider", to: folder.id)
+        launcher.folders.add("com.example.xcode", to: folder.id)
+
+        let results = launcher.results("dev")
+        #expect(results.entries.map(\.bundleID) == ["com.example.rider", "com.example.xcode"])
+        #expect(results.matchCount == 2)
+
+        // Renaming the folder moves the query with it, and the old name is an ordinary search again.
+        launcher.folders.rename(folder.id, to: "tools")
+        #expect(launcher.results("tools").entries.map(\.bundleID) == ["com.example.rider", "com.example.xcode"])
+        #expect(!launcher.results("dev").entries.contains { $0.bundleID == "com.example.xcode" })
+    }
+
     @MainActor
     private struct Installations {
         let launcher: Launcher
@@ -280,6 +305,7 @@ struct AppInstallationTests {
         let root: URL
         let ranking: LauncherRankingStore
         let aliases: AliasStore
+        let folders: FolderStore
         let visibility: VisibilityStore
         let favorites: FavoritesStore
         let index: AppIndex
@@ -291,13 +317,16 @@ struct AppInstallationTests {
             let defaults = preferences.defaults
             ranking = LauncherRankingStore(fileURL: root.appending(path: "ranking.json"))
             aliases = AliasStore(defaults: defaults)
+            folders = FolderStore(defaults: defaults)
             visibility = VisibilityStore(defaults: defaults)
             favorites = FavoritesStore(defaults: defaults)
             hotKeys = HotKeyManager(defaults: defaults)
             if let systemLanguages {
-                index = AppIndex(ranking: ranking, aliases: aliases, systemLanguages: { systemLanguages })
+                index = AppIndex(
+                    ranking: ranking, aliases: aliases, folders: folders,
+                    systemLanguages: { systemLanguages })
             } else {
-                index = AppIndex(ranking: ranking, aliases: aliases)
+                index = AppIndex(ranking: ranking, aliases: aliases, folders: folders)
             }
         }
 

@@ -259,6 +259,7 @@ struct BackupArchiveTests {
         backup.hiddenLauncherItems = []
         backup.hiddenLauncherKinds = []
         backup.launcherAliases = [:]
+        backup.appFolders = [AppFolder(name: "dev", apps: ["com.apple.dt.Xcode"])]
         backup.pinnedEmoji = []
         return backup
     }

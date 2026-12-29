@@ -17,6 +17,7 @@ struct SettingsDetailView: View {
             case .appleShortcuts: AppleShortcutsSettingsView()
             case .widgets: WidgetsSettingsView()
             case .fallbacks: FallbacksSettingsView()
+            case .appFolders: AppFoldersSettingsView()
             case .ai: AISettingsView()
             case .quickActions: QuickActionsSettingsView()
             case .dictation: DictationSettingsView()

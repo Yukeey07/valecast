@@ -107,7 +107,7 @@ enum SettingsSearchCatalog {
 
     static let entries: [SettingsSearchEntry] =
         general + iCloudSync + applications + systemSettings + systemActions + commands + quicklinks
-        + appleShortcuts + fallbacks + widgets + clipboard + permissions + snippets + fileSearch
+        + appleShortcuts + fallbacks + appFolders + widgets + clipboard + permissions + snippets + fileSearch
         + windowManagement
         + navigation + notes + calendar + emoji + ai + quickActions + dictation + extensions
         + backup + about
@@ -294,6 +294,12 @@ enum SettingsSearchCatalog {
         .init(
             pane: .fallbacks,
             keywords: ["no results", "empty", "search web", "order"])
+    ]
+
+    private static let appFolders: [SettingsSearchEntry] = [
+        .init(
+            pane: .appFolders,
+            keywords: ["folders", "app folders", "group apps", "alias", "shortcut name", "collection"])
     ]
 
     private static let ai: [SettingsSearchEntry] = [

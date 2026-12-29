@@ -44,6 +44,7 @@ final class AppCore {
     let favorites = FavoritesStore()
     let visibility = VisibilityStore()
     let aliases = AliasStore()
+    let appFolders = FolderStore()
     let fallbacks = FallbackStore()
     let calcHistory = CalculatorHistoryStore()
     let currencyRates = CurrencyRateStore()
@@ -323,7 +324,7 @@ final class AppCore {
         self.chatHistory = chatHistory
         supportReminders = SupportReminderStore(settings: settings)
         aiChats = AIChatSurfacesState(history: chatHistory)
-        appIndex = AppIndex(ranking: launcherRanking, aliases: aliases)
+        appIndex = AppIndex(ranking: launcherRanking, aliases: aliases, folders: appFolders)
         let clipboardManager = ClipboardManager(store: clipboardStore, settings: settings)
         self.clipboardManager = clipboardManager
         snippetsStore = SnippetsStore(repository: Self.snippetsRepository(for: settings))
