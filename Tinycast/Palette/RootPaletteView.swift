@@ -458,7 +458,7 @@ struct RootPaletteView: View {
             // Every show bumps focusToken so the search field refocuses.
             .onChange(of: vm.focusToken) {
                 resetCompactSelection()
-                searchFocused = !screen.hidesSearchField
+                searchFocused = searchFieldHoldsFocus
             }
             .onChange(of: vm.isVisible) { resetCompactSelection() }
             .onChange(of: vm.isComposing) {
@@ -503,7 +503,7 @@ struct RootPaletteView: View {
                 vm.emojiGridColumnsOverride = nil
                 if menuOpen { closeMenus() }
                 land(restoringSelection: true)
-                searchFocused = !screen.hidesSearchField
+                searchFocused = searchFieldHoldsFocus
                 if vm.mode != .uninstall { uninstall.cancel() }
                 // Entering with no query is the blank screen's own request for recents.
                 if vm.mode == .fileSearch {
@@ -558,7 +558,7 @@ struct RootPaletteView: View {
             }
             // The first show builds this view after `prepare`, so no handler saw that reset.
             .onAppear {
-                searchFocused = !screen.hidesSearchField
+                searchFocused = searchFieldHoldsFocus
                 land()
                 focusPendingArgument()
             }
@@ -991,6 +991,10 @@ struct RootPaletteView: View {
 
     private var hidesSearchField: Bool { !isCollapsed && screen.hidesSearchField }
 
+    /// Whether the header's field should hold the keyboard: normally it does unless the screen hides it,
+    /// but a screen that types into the hidden field — a code pad — asks for it back.
+    private var searchFieldHoldsFocus: Bool { !screen.hidesSearchField || screen.keepsSearchFocus }
+
     /// What the screen calls itself. A screen that hides its field has the room to say it — a form
     /// or a detail, which is exactly where the palette is showing one thing.
     private var headerTitle: String? {
@@ -1308,7 +1312,7 @@ struct RootPaletteView: View {
 
     private func closeMenus() {
         menuPanel.hide()
-        if menuOpen { searchFocused = !screen.hidesSearchField }
+        if menuOpen { searchFocused = searchFieldHoldsFocus }
         openMenu = nil
         widgetActions = nil
         argumentOptionsField = nil

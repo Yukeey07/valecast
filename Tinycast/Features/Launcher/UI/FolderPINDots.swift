@@ -1,52 +1,73 @@
 import SwiftUI
 
-/// The code pad: a row of empty dots that fill as digits are typed. It takes the keystrokes itself —
-/// through `PINKeyCapture` — so the page around it shows nothing else and the code can be typed the
-/// moment the pad appears, without clicking anything first.
+/// What a typed line means to a code pad: its digits, and no more of them than the pad has dots.
+@MainActor
+enum PINDigits {
+    static func sanitize(_ text: String, length: Int = FolderPINDots.length) -> String {
+        String(text.filter(\.isNumber).prefix(length))
+    }
+}
+
+/// The dots, and the entry behind them.
+///
+/// The keys come from a real text field rather than from focus tricks: an `NSTextField` takes typing
+/// whenever it is focused, and this field is focused the moment it appears — nothing has to be clicked.
+/// On the palette page the field is the palette's own (the screen asks the palette to keep it focused
+/// and feeds on `vm.query`); in the Settings pane this view's own hidden field does the job.
 struct FolderPINDots: View {
     static let length = 4
 
     @Binding var digits: String
     /// Fills and reports the code the moment the last digit lands.
-    let onSubmit: (String) -> Void
+    var onSubmit: (String) -> Void = { _ in }
     /// Smaller dots, for the Settings pane's row.
     var compact = false
+    /// True where the caller feeds `digits` itself (the palette page) and nothing is typed here.
+    var readOnly = false
+
+    @FocusState private var focused: Bool
 
     private var dot: CGFloat { compact ? 12 : 16 }
 
     var body: some View {
         HStack(spacing: compact ? Theme.Spacing.md : Theme.Spacing.xl) {
             ForEach(0..<Self.length, id: \.self) { index in
+                let filled = index < digits.count
                 Circle()
-                    .fill(index < digits.count ? Color.primary : Color.clear)
+                    .fill(filled ? Color.primary : Color.clear)
                     .overlay(
                         Circle().strokeBorder(
-                            Theme.Colors.cardStroke, lineWidth: index < digits.count ? 0 : 1.5)
+                            filled ? Color.clear : Color.primary.opacity(0.35), lineWidth: 1.5)
                     )
                     .frame(width: dot, height: dot)
             }
         }
-        .background(keyboard)
+        .background(field)
         .contentShape(Rectangle())
         .accessibilityLabel("PIN")
         .accessibilityValue(String(repeating: "•", count: digits.count))
     }
 
-    /// Invisible and out of the layout's way: all it does is hold the keyboard.
-    private var keyboard: some View {
-        PINKeyCapture(onDigit: append, onDelete: remove)
-            .frame(width: 1, height: 1)
-            .opacity(0.02)
-    }
-
-    private func append(_ digit: Character) {
-        guard digits.count < Self.length else { return }
-        digits.append(digit)
-        if digits.count == Self.length { onSubmit(digits) }
-    }
-
-    private func remove() {
-        guard !digits.isEmpty else { return }
-        digits.removeLast()
+    /// A one-pixel text field: invisible, but real, so typing has somewhere to go that is not a tap.
+    @ViewBuilder
+    private var field: some View {
+        if readOnly {
+            Color.clear.frame(width: 1, height: 1)
+        } else {
+            TextField("", text: $digits)
+                .textFieldStyle(.plain)
+                .focused($focused)
+                .frame(width: 1, height: 1)
+                .opacity(0.02)
+                .onAppear { focused = true }
+                .onChange(of: digits) { _, typed in
+                    let clean = PINDigits.sanitize(typed)
+                    if clean != typed {
+                        digits = clean
+                        return
+                    }
+                    if clean.count == Self.length { onSubmit(clean) }
+                }
+        }
     }
 }
