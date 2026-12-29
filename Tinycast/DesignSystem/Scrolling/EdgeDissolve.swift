@@ -2,6 +2,10 @@ import SwiftUI
 
 /// Scroll-driven edge mask for a list underlapping the palette's floating bars. See `docs/ui.md`.
 struct EdgeDissolveMask: ViewModifier {
+    /// Which edges fade. A screen whose own header sits above its scroll view — a form under its tab
+    /// strip — keeps its top edge: nothing slides under the bar there, so a top fade would only wash
+    /// the first row.
+    let edges: Edge.Set
     /// Band lengths: the bar's height plus its overshoot into the list — 32px top, 28px bottom.
     private var topFade: CGFloat {
         metrics.size.headerHeight + metrics.size.headerPadding + metrics.scaled(32)
@@ -53,23 +57,32 @@ struct EdgeDissolveMask: ViewModifier {
 
     private func stops(height: CGFloat) -> [Gradient.Stop] {
         guard canScroll, height > 0 else { return [.init(color: .black, location: 0)] }
+        let fadesTop = edges.contains(.top)
+        let fadesBottom = edges.contains(.bottom)
         // Midpoint alpha eases from 1 toward the floor as a full band of content scrolls past.
         let topAlpha = 1 - (1 - Self.topMinAlpha) * min(topDistance / topFade, 1)
         let bottomAlpha = 1 - (1 - Self.bottomMinAlpha) * min(bottomDistance / bottomFade, 1)
-        return [
-            .init(color: .black.opacity(0), location: 0),
-            .init(color: .black.opacity(topAlpha), location: topFade / 2 / height),
-            .init(color: .black, location: topFade / height),
-            .init(color: .black, location: 1 - bottomFade / height),
-            .init(color: .black.opacity(bottomAlpha), location: 1 - bottomFade / 2 / height),
-            .init(color: .black.opacity(0), location: 1)
-        ]
+        var stops: [Gradient.Stop] = []
+        if fadesTop {
+            stops.append(.init(color: .black.opacity(0), location: 0))
+            stops.append(.init(color: .black.opacity(topAlpha), location: topFade / 2 / height))
+        }
+        // Opaque from the top band's end to the bottom band's start; an unfaded edge is opaque at once.
+        stops.append(.init(color: .black, location: fadesTop ? topFade / height : 0))
+        stops.append(
+            .init(color: .black, location: fadesBottom ? 1 - bottomFade / height : 1))
+        if fadesBottom {
+            stops.append(
+                .init(color: .black.opacity(bottomAlpha), location: 1 - bottomFade / 2 / height))
+            stops.append(.init(color: .black.opacity(0), location: 1))
+        }
+        return stops
     }
 }
 
 extension View {
     /// Attach to a `ScrollView` that underlaps the palette's floating bars (before `thinScrollbar`, so the scrollbar overlay stays unmasked).
-    func edgeDissolve() -> some View {
-        modifier(EdgeDissolveMask())
+    func edgeDissolve(_ edges: Edge.Set = .all) -> some View {
+        modifier(EdgeDissolveMask(edges: edges))
     }
 }

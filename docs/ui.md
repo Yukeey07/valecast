@@ -398,6 +398,7 @@ the `ScrollView`, **before `.thinScrollbar()`** (so the scrollbar overlay stays 
 - Alpha floors mid-scroll (not to 0): **top 0.15, bottom 0.25**, eased by how much content is hidden past the edge (`1 − (1 − floor)·clamp(dist/band, 0, 1)`).
 - Only masks when the list is scrollable; the edge stop stays transparent so rubber-band bounces still dissolve. A list that fits gets no mask.
 - The mask spans the scroll view's **full** frame (`.ignoresSafeArea()`); otherwise the bars' safe-area insets shift the gradient onto at-rest rows.
+- `.edgeDissolve(_ edges: Edge.Set = .all)` fades only the edges asked for. A screen that puts its own row above the scroll view — an extension form under its `Form.Tabs` strip — passes `[.bottom]`: nothing slides under the header there, so a top band would only wash the first row. Such a screen also adds `scrollFadeClearance` under its last row, so it can be scrolled clear of the bottom band.
 
 **Palette only.** Every one of its call sites is a palette screen, and the bands above are measured
 against the palette's bars. A Settings list underlaps nothing, so it uses `.overflowFade()` instead,

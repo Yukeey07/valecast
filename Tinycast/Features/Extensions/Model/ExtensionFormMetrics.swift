@@ -49,6 +49,8 @@ struct ExtensionFormMetrics {
     var checklistRowSpacing: CGFloat { scaled(12) }
     /// Room between the main column's text and the panel's edge; only a sidebar form asks for it.
     var mainColumnInset: CGFloat { scaled(22) }
+    /// Room under the last row so it can be scrolled clear of the bottom fade.
+    var scrollFadeClearance: CGFloat { scaled(28) }
     /// The gap a separator adds on each side, so a group reads apart from the one before it.
     var separatorSpacing: CGFloat { scaled(4) }
     /// Room above the first row and below the last, so neither touches the bars.

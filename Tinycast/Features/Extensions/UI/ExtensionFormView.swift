@@ -75,12 +75,16 @@ struct ExtensionFormView: View {
                 }
                 .padding(.leading, screen.sidebar.isEmpty ? 0 : form.mainColumnInset)
                 .padding(.trailing, screen.sidebar.isEmpty ? 0 : metrics.spacing.md)
+                // The last row clears the bottom fade instead of resting inside it.
+                .padding(.bottom, form.scrollFadeClearance)
                 // Centred as a block; the label column and controls keep their own widths.
                 .frame(maxWidth: .infinity)
                 .hideNativeScrollers()
                 .scrollOriginAnchor()
             }
-            .edgeDissolve()
+            // Under a tab strip nothing slides under the header, so the top band would only wash the
+            // first row: a strip keeps the bottom fade alone.
+            .edgeDissolve(screen.tabStrip == nil ? .all : [.bottom])
             .thinScrollbar()
             .scrollFollowsSelection(
                 scroll, row: focusedRowID, atOrigin: selection == 0, proxy: proxy)
