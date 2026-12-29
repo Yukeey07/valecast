@@ -769,13 +769,10 @@ final class AppIndex {
             favoritesRevision: favorites.revision, hotKeysRevision: hotKeys.revision,
             showsSuggestions: showsSuggestions, minute: Int(usage.now.timeIntervalSince1970 / 60))
         return resultsMemo.value(for: key) {
-            // A folder answers its own name whole: the query is the folder, so it lists exactly the
+            // A folder answers its own alias whole: the query is the folder, so it lists exactly the
             // apps the folder holds, in the order it holds them.
-            if let folder = folders.folder(named: q) {
-                let entries = folder.apps.compactMap { bundleID in
-                    searchEntries.first { $0.bundleID == bundleID }
-                }
-                .filter(visibility.isVisible)
+            if let folder = folders.folder(answering: q) {
+                let entries = folderEntries(folder, visibility: visibility)
                 return Results(entries: entries, matchCount: entries.count)
             }
             // Filtering stays downstream of `matches` so that memo is never keyed on hidden state.
@@ -800,6 +797,42 @@ final class AppIndex {
     }
 
     private var sensitivity: SearchSensitivity { settings?.rootSearchSensitivity ?? .default }
+
+    /// The rows a folder holds: the apps picked for it, then what its file folders offer, deduped by
+    /// row and filtered by visibility so a folder never resurrects an app the user hid.
+    private func folderEntries(_ folder: AppFolder, visibility: VisibilityStore) -> [AppEntry] {
+        var entries: [AppEntry] = []
+        var seen = Set<String>()
+
+        func append(_ entry: AppEntry) {
+            guard seen.insert(entry.id).inserted else { return }
+            entries.append(entry)
+        }
+
+        for bundleID in folder.apps {
+            guard let entry = searchEntries.first(where: { $0.bundleID == bundleID }) else { continue }
+            append(entry)
+        }
+        for path in folder.folders {
+            for url in FolderContents.apps(inFolder: path) {
+                guard let entry = entry(forAppAt: url) else { continue }
+                append(entry)
+            }
+        }
+        return entries.filter(visibility.isVisible)
+    }
+
+    /// The indexed app at a path, or an entry built from the bundle itself when the index has never
+    /// seen it: an app inside a folder outside the search scopes still opens.
+    private func entry(forAppAt url: URL) -> AppEntry? {
+        if let known = searchEntries.first(where: { $0.url.path == url.path }) { return known }
+        guard let bundle = Bundle(url: url) else { return nil }
+        return AppEntry(
+            id: url.path, name: url.deletingPathExtension().lastPathComponent, url: url,
+            bundleID: bundle.bundleIdentifier, kind: .application,
+            subtitle: AppDisplayName.named(bundle.infoDictionary?["CFBundleShortVersionString"]),
+            iconStamp: FileIconStamp.value(for: url))
+    }
 
     private func matchKey(_ query: String, limit: Int) -> MatchKey {
         MatchKey(

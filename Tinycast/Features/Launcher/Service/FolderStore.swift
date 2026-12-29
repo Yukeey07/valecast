@@ -1,6 +1,6 @@
 import Foundation
 
-/// The user's app folders, in the order Settings shows them and a query answers them.
+/// The user's launcher folders, in the order Settings shows them and a query answers them.
 @MainActor
 @Observable
 final class FolderStore {
@@ -16,21 +16,30 @@ final class FolderStore {
         folders = Self.stored(in: defaults)
     }
 
+    /// Adopts what the other process stored, without writing it back: the launcher and the Settings
+    /// window are separate processes, and a folder made in one has to answer in the other.
+    func reload() {
+        let stored = Self.stored(in: defaults)
+        guard stored != folders else { return }
+        folders = stored
+        revision &+= 1
+    }
+
     private static func stored(in defaults: UserDefaults) -> [AppFolder] {
         guard let data = defaults.data(forKey: defaultsKey) else { return [] }
         return (try? JSONDecoder().decode([AppFolder].self, from: data)) ?? []
     }
 
     /// The folder a typed query opens, if one answers to it.
-    func folder(named query: String) -> AppFolder? {
-        AppFolder.folder(named: query, in: folders)
+    func folder(answering query: String) -> AppFolder? {
+        AppFolder.folder(answering: query, in: folders)
     }
 
     func folder(id: UUID) -> AppFolder? {
         folders.first { $0.id == id }
     }
 
-    /// A new folder is named at once, and numbered past any name it would have to share.
+    /// A new folder is named at once, but answers to nothing until it is given an alias.
     @discardableResult
     func add() -> AppFolder {
         var name = String(localized: "New Folder")
@@ -46,8 +55,12 @@ final class FolderStore {
         return folder
     }
 
-    func rename(_ id: UUID, to name: String) {
+    func setName(_ id: UUID, to name: String) {
         update(id) { $0.name = name }
+    }
+
+    func setAlias(_ id: UUID, to alias: String) {
+        update(id) { $0.alias = alias }
     }
 
     func remove(_ id: UUID) {
@@ -65,6 +78,19 @@ final class FolderStore {
 
     func remove(_ bundleID: String, from id: UUID) {
         update(id) { $0.apps.removeAll { $0 == bundleID } }
+    }
+
+    /// A file folder joins the list; its contents are read when the folder is opened, so it stays
+    /// current as apps come and go inside it.
+    func addFolder(_ path: String, to id: UUID) {
+        update(id) { folder in
+            guard !folder.folders.contains(path) else { return }
+            folder.folders.append(path)
+        }
+    }
+
+    func removeFolder(_ path: String, from id: UUID) {
+        update(id) { $0.folders.removeAll { $0 == path } }
     }
 
     /// Moves one app by one place, which is all the pane's arrows ask for.

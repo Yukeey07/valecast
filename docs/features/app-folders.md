@@ -1,37 +1,68 @@
 # App Folders
 
-A folder is a **name that lists apps**. Type the name in the launcher and the results are exactly the
-apps the folder holds, in the order the folder holds them — no ranking, no other matches.
+A folder is an **alias that lists apps**. Type the alias in the launcher and the results are exactly
+the apps the folder holds, in the order the folder holds them — no ranking, no other matches.
 
 ## Settings → App Folders
 
-- **New Folder** adds a folder, already named `New Folder` (then `New Folder 2`, …) so it works the
-  moment it exists.
-- **Name** is what the launcher answers to. It is committed as typed; the store trims it, and a name
-  another folder already has is left to the folder that had it first — two folders never answer to
-  one query.
-- **Add App…** opens the same picker the other panes use. Apps are stored by **bundle ID**, so a
-  folder survives the app being moved or renamed on disk.
-- Each app row carries **↑ / ↓** to move it within the folder and **−** to remove it.
-- The trash button beside the name deletes the folder. Deleting a folder never touches the apps.
+- **New Folder** adds a folder, already named `New Folder` (then `New Folder 2`, …). It answers to
+  nothing until it is given an alias.
+- **Name** is the folder's label in Settings. It is never a query.
+- **Alias** is what the launcher answers to. Both are committed as typed; the store trims them, and an
+  alias another folder already has is left to the folder that had it first — two folders never answer
+  to one query. A folder with no alias shows a warning row instead of quietly doing nothing.
+- **Add App…** opens the same picker the other panes use. Apps are stored by **bundle ID**, so a folder
+  survives the app being moved or renamed on disk.
+- **Add File Folder…** points the folder at a folder on disk; see below.
+- Each app row carries **↑ / ↓** to move it within the folder and **−** to remove it. A file folder row
+  carries a magnifier (reveal in Finder) and **−**.
+- The trash button beside the name deletes the folder. Deleting a folder never touches the apps or the
+  folders on disk it pointed at.
+
+## File folders
+
+A file folder is stored as its path and read **when the folder is opened**, not when it is added, so
+an app that appears inside it later shows up on the next query. What it offers:
+
+- the `.app` bundles directly inside it, sorted by name;
+- the apps its **Finder aliases and symlinks** point at (one level — a folder of aliases lists the
+  aliases' apps, not a tree);
+- nothing else: hidden files are skipped, and a plain document or a plain subfolder contributes
+  nothing.
+
+An app found this way that the index has never scanned — one outside the launcher's search scopes —
+is still listed, built from its own bundle, so it opens like any other row. A row the index already
+knows is used as it is, so a folder never duplicates an app that is also picked directly, and an app
+hidden in **Settings → Applications** stays hidden inside a folder too.
 
 ## In the launcher
 
-The query must be the **whole name**, case- and whitespace-insensitively (`dev`, ` DEV `). A prefix
-(`de`) is an ordinary search — folders never hijack a partial query. An app the user has hidden in
-**Settings → Applications** stays hidden inside a folder too, and a folder whose apps are all hidden
+The query must be the **whole alias**, case- and whitespace-insensitively (`dev`, ` DEV `). A prefix
+(`de`) is an ordinary search — folders never hijack a partial query. A folder whose rows are all hidden
 shows the ordinary no-results state.
 
-Folders are separate from **aliases** (Settings → Applications): an alias renames one entry for
-search, a folder gathers many entries under a name of its own. Both can be used at once.
+Folders are separate from the per-entry **aliases** (Settings → Applications): an entry alias renames
+one app for search, a folder gathers many apps under an alias of its own. Both can be used at once.
 
-## Storage and backup
+## Storage, sync and backup
 
 Folders live in `UserDefaults` under `appFolders`, as JSON — the same place aliases, favorites and
-hidden items live. `SettingsBackup` carries them, so **Settings → Backup** exports and restores them
-with the rest of the launcher's configuration.
+hidden items live. The launcher and the Settings window are **separate processes**, so `FolderStore`
+takes part in the shared-state mirror: `reloadDefaultsStores()` re-reads it when the other role writes
+(without that, a folder made in Settings answers nothing until the launcher is restarted). The store's
+`revision` is part of `AppIndex`'s result key, so an edit re-answers the very next query.
+
+`SettingsBackup` carries folders, so **Settings → Backup** exports and restores them with the rest of
+the launcher's configuration.
 
 ## Verification
 
-`AppFolderTests` covers the exact-name rule, unnamed and repeated folders, ordering, duplicate adds,
-the move bounds, and that one store reads back what another wrote.
+`AppFolderTests` covers the alias rule (whole alias, trimmed, case-insensitive; the name is not a
+query), folders dropped for having no alias or a repeated one, ordering, duplicate adds, the move
+bounds, the cross-process re-read, the store round trip, and what a file folder offers (apps only, by
+name, symlinks resolved, hidden files and plain files skipped).
+
+`AppInstallationTests` runs the real index over scratch `.app` fixtures:
+`aFolderAliasListsExactlyTheAppsItHolds` (the folder's order, the name ignored, the alias change
+moving the query) and `aFileFolderInsideAFolderContributesItsApps` (an indexed app, an app outside the
+search scopes, and a link to an app that is already listed — one row each).

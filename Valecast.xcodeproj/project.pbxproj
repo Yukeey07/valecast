@@ -871,6 +871,7 @@
 		B89B2D945D44A84B11429ED4 /* FeatureSetupReview.swift in Sources */ = {isa = PBXBuildFile; fileRef = 28C367A14991C4E896EF5121 /* FeatureSetupReview.swift */; };
 		B8A86A614E23B10EDC123191 /* Memo.swift in Sources */ = {isa = PBXBuildFile; fileRef = BC95D3C94B892FB03E4BCED6 /* Memo.swift */; };
 		B932C4B8AFD490BE342D46FD /* LauncherFileFormat.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1650142C99ED9630A40BF340 /* LauncherFileFormat.swift */; };
+		B985CF854F6DA1F09F46C5C2 /* FolderContents.swift in Sources */ = {isa = PBXBuildFile; fileRef = 1C8C9EA203895766E9D4384F /* FolderContents.swift */; };
 		B9E4E0C300BDCA8546F8A961 /* ClipboardSettingsView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 0AEC9DF5F39B3AE30798F52B /* ClipboardSettingsView.swift */; };
 		BA330B5430D3E5C07DA3F74A /* CalcValue.swift in Sources */ = {isa = PBXBuildFile; fileRef = 003220C7FC1FE36B114739A3 /* CalcValue.swift */; };
 		BAA3A1FB2C40CF6940567571 /* SettingsFileIssue.swift in Sources */ = {isa = PBXBuildFile; fileRef = D6D0BC4569BEC79AE5874D1F /* SettingsFileIssue.swift */; };
@@ -1404,6 +1405,7 @@
 		1C26A476812B1929C07E03EA /* UninstallOperation.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UninstallOperation.swift; sourceTree = "<group>"; };
 		1C274F7FF54B7562895F8A80 /* MenuSearchList.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MenuSearchList.swift; sourceTree = "<group>"; };
 		1C31C79A18DC3DD0873FA97F /* ClipboardEditField.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ClipboardEditField.swift; sourceTree = "<group>"; };
+		1C8C9EA203895766E9D4384F /* FolderContents.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = FolderContents.swift; sourceTree = "<group>"; };
 		1CCDCBD3CB76BD6C3FC95ED6 /* SnippetsTests+Markdown.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = "SnippetsTests+Markdown.swift"; sourceTree = "<group>"; };
 		1D3F2BC23C77393A2758C3B7 /* ChatPresetStore.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ChatPresetStore.swift; sourceTree = "<group>"; };
 		1D9A8899B329FA9F7E0C4C2E /* UninstallPlan.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = UninstallPlan.swift; sourceTree = "<group>"; };
@@ -3191,6 +3193,7 @@
 				0E9DD81AACC26B79A0722881 /* EntryShortcutSyncSource.swift */,
 				534CBD8356F61BDBA3FC0DC5 /* FallbackStore.swift */,
 				F4CA0C6C2D6CCDFDC32D516E /* FavoritesStore.swift */,
+				1C8C9EA203895766E9D4384F /* FolderContents.swift */,
 				8640C2095BC1708DA59B1F01 /* FolderStore.swift */,
 				4F0245A725B380B18DB357AC /* LauncherListSyncSource.swift */,
 				ABF78161348443137A7255B7 /* LauncherSettingsFile.swift */,
@@ -6114,6 +6117,7 @@
 				E90B3EADA9505C99969A3057 /* FlightSummary.swift in Sources */,
 				F2212A688F839658AEE33254 /* FlightTracker.swift in Sources */,
 				0D8A15E3AAEB82F07C584BF4 /* FocusRelease.swift in Sources */,
+				B985CF854F6DA1F09F46C5C2 /* FolderContents.swift in Sources */,
 				F2D01465C38D99FC45408E2E /* FolderPicker.swift in Sources */,
 				740179D86CCD786C94A0FAB6 /* FolderStore.swift in Sources */,
 				602F692215C2D117F5A22B36 /* FormFieldChrome.swift in Sources */,

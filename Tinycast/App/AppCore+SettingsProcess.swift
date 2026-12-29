@@ -55,6 +55,7 @@ extension AppCore {
         quickActionSettings.reload()
         mcpSettings.reload()
         aliases.reload()
+        appFolders.reload()
         visibility.reload()
         favorites.reload()
         fallbacks.reload()

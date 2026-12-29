@@ -241,8 +241,8 @@ struct AppInstallationTests {
         #expect(indexed.name == "SystemLanguageFixture")
     }
 
-    /// A folder is a query: typing its whole name lists exactly the apps it holds, in its order.
-    @Test func aFolderNameListsExactlyTheAppsItHolds() async throws {
+    /// A folder is a query: typing its whole alias lists exactly the apps it holds, in its order.
+    @Test func aFolderAliasListsExactlyTheAppsItHolds() async throws {
         let launcher = try Launcher()
         let xcode = launcher.root.appending(path: "Xcode.app", directoryHint: .isDirectory)
         let rider = launcher.root.appending(path: "Rider.app", directoryHint: .isDirectory)
@@ -251,7 +251,8 @@ struct AppInstallationTests {
         await launcher.scan(scopes: [xcode, rider])
 
         let folder = launcher.folders.add()
-        launcher.folders.rename(folder.id, to: "dev")
+        launcher.folders.setName(folder.id, to: "Dev tools")
+        launcher.folders.setAlias(folder.id, to: "dev")
         // Added in the order the folder should list them, which is not the index's own order.
         launcher.folders.add("com.example.rider", to: folder.id)
         launcher.folders.add("com.example.xcode", to: folder.id)
@@ -260,10 +261,42 @@ struct AppInstallationTests {
         #expect(results.entries.map(\.bundleID) == ["com.example.rider", "com.example.xcode"])
         #expect(results.matchCount == 2)
 
-        // Renaming the folder moves the query with it, and the old name is an ordinary search again.
-        launcher.folders.rename(folder.id, to: "tools")
+        // The name is a label, not a query; a prefix is an ordinary search.
+        #expect(!launcher.results("Dev tools").entries.contains { $0.bundleID == "com.example.xcode" })
+
+        // Changing the alias moves the query with it, and the old one is an ordinary search again.
+        launcher.folders.setAlias(folder.id, to: "tools")
         #expect(launcher.results("tools").entries.map(\.bundleID) == ["com.example.rider", "com.example.xcode"])
         #expect(!launcher.results("dev").entries.contains { $0.bundleID == "com.example.xcode" })
+    }
+
+    /// A file folder in a folder: the apps inside it join the list, indexed or not.
+    @Test func aFileFolderInsideAFolderContributesItsApps() async throws {
+        let launcher = try Launcher()
+        let inside = launcher.root.appending(path: "dev apps", directoryHint: .isDirectory)
+        let elsewhere = launcher.root.appending(path: "elsewhere", directoryHint: .isDirectory)
+        try FileManager.default.createDirectory(at: inside, withIntermediateDirectories: true)
+        try FileManager.default.createDirectory(at: elsewhere, withIntermediateDirectories: true)
+
+        // One app the index knows, one it never scanned, and one behind a Finder-style link.
+        let indexed = inside.appending(path: "Indexed.app", directoryHint: .isDirectory)
+        let unscanned = inside.appending(path: "Unscanned.app", directoryHint: .isDirectory)
+        let target = elsewhere.appending(path: "Target.app", directoryHint: .isDirectory)
+        try Self.writeApp(at: indexed, id: "com.example.indexed", version: "1.0")
+        try Self.writeApp(at: unscanned, id: "com.example.unscanned", version: "1.0")
+        try Self.writeApp(at: target, id: "com.example.indexed", version: "1.0")
+        try FileManager.default.createSymbolicLink(
+            at: inside.appending(path: "Linked.app"), withDestinationURL: target)
+        await launcher.scan(scopes: [indexed])
+
+        let folder = launcher.folders.add()
+        launcher.folders.setAlias(folder.id, to: "dev")
+        launcher.folders.addFolder(inside.path, to: folder.id)
+
+        let names = launcher.results("dev").entries.map(\.name)
+        #expect(names.contains("Indexed"), "the scanned app comes from the index")
+        #expect(names.contains("Unscanned"), "an app outside the search scopes still opens")
+        #expect(names.filter { $0 == "Indexed" }.count == 1, "the link and the app it points at are one row")
     }
 
     @MainActor

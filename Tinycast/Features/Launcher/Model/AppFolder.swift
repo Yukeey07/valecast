@@ -1,40 +1,52 @@
 import Foundation
 
-/// A named set of apps: typing the folder's name in the launcher lists exactly these, in this order.
+/// A launcher folder: a name, the alias it answers to, and the apps it holds — the ones picked for it,
+/// and the apps inside any file folders it points at.
 struct AppFolder: Identifiable, Codable, Equatable, Sendable {
     let id: UUID
+    /// What Settings calls the folder. A label only — it never answers a query.
     var name: String
-    /// Bundle IDs, in the order the folder shows them.
+    /// What the launcher answers to: this whole alias, typed. Empty means unreachable.
+    var alias: String
+    /// Chosen apps, by bundle ID, in the order the folder lists them.
     var apps: [String]
+    /// File folders on disk whose apps and Finder aliases join the folder.
+    var folders: [String]
 
-    init(id: UUID = UUID(), name: String, apps: [String] = []) {
+    init(
+        id: UUID = UUID(), name: String, alias: String = "", apps: [String] = [], folders: [String] = []
+    ) {
         self.id = id
         self.name = name
+        self.alias = alias
         self.apps = apps
+        self.folders = folders
     }
 }
 
 extension AppFolder {
-    /// Folders as the launcher and the pane read them: named, trimmed, and free of repeats. A name
-    /// another folder already holds is dropped, so "which folder does this query open" is never a
-    /// coin toss; only the first folder keeps it.
+    /// Folders as the launcher and the pane read them: the alias is what makes a folder reachable, so
+    /// one without it is dropped, and an alias another folder already holds is left to the folder that
+    /// had it first — "which folder does this query open" is never a coin toss.
     static func usable(_ folders: [AppFolder]) -> [AppFolder] {
         var taken = Set<String>()
         return folders.compactMap { folder in
-            let name = folder.name.trimmingCharacters(in: .whitespacesAndNewlines)
-            guard !name.isEmpty, taken.insert(name.lowercased()).inserted else { return nil }
+            let alias = folder.alias.trimmingCharacters(in: .whitespacesAndNewlines)
+            guard !alias.isEmpty, taken.insert(alias.lowercased()).inserted else { return nil }
             var clean = folder
-            clean.name = name
+            clean.alias = alias
+            clean.name = folder.name.trimmingCharacters(in: .whitespacesAndNewlines)
             clean.apps = folder.apps.unique()
+            clean.folders = folder.folders.unique()
             return clean
         }
     }
 
-    /// The folder a typed query opens: the whole name, case- and whitespace-insensitively.
-    static func folder(named query: String, in folders: [AppFolder]) -> AppFolder? {
+    /// The folder a typed query opens: the whole alias, case- and whitespace-insensitively.
+    static func folder(answering query: String, in folders: [AppFolder]) -> AppFolder? {
         let needle = query.trimmingCharacters(in: .whitespacesAndNewlines).lowercased()
         guard !needle.isEmpty else { return nil }
-        return usable(folders).first { $0.name.lowercased() == needle }
+        return usable(folders).first { $0.alias.lowercased() == needle }
     }
 }
 
