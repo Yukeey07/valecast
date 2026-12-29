@@ -51,6 +51,8 @@ struct ExtensionFormMetrics {
     var mainColumnInset: CGFloat { scaled(22) }
     /// Room under the last row so it can be scrolled clear of the bottom fade.
     var scrollFadeClearance: CGFloat { scaled(28) }
+    /// How far the dissolve overshoots an edge; a band a screen's own header owns is just this.
+    var scrollFadeOvershoot: CGFloat { scaled(32) }
     /// The gap a separator adds on each side, so a group reads apart from the one before it.
     var separatorSpacing: CGFloat { scaled(4) }
     /// Room above the first row and below the last, so neither touches the bars.

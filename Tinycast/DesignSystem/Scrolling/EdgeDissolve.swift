@@ -6,9 +6,12 @@ struct EdgeDissolveMask: ViewModifier {
     /// strip — keeps its top edge: nothing slides under the bar there, so a top fade would only wash
     /// the first row.
     let edges: Edge.Set
+    /// The top band's own length, when the scroll view's header is the screen's rather than the
+    /// palette's: only the dissolve's overshoot then, since the bar's height is not part of the view.
+    var topBand: CGFloat?
     /// Band lengths: the bar's height plus its overshoot into the list — 32px top, 28px bottom.
     private var topFade: CGFloat {
-        metrics.size.headerHeight + metrics.size.headerPadding + metrics.scaled(32)
+        topBand ?? (metrics.size.headerHeight + metrics.size.headerPadding + metrics.scaled(32))
     }
     private var bottomFade: CGFloat { metrics.size.bottomBarHeight + metrics.scaled(28) }
     private static let topMinAlpha: CGFloat = 0.15
@@ -82,7 +85,7 @@ struct EdgeDissolveMask: ViewModifier {
 
 extension View {
     /// Attach to a `ScrollView` that underlaps the palette's floating bars (before `thinScrollbar`, so the scrollbar overlay stays unmasked).
-    func edgeDissolve(_ edges: Edge.Set = .all) -> some View {
-        modifier(EdgeDissolveMask(edges: edges))
+    func edgeDissolve(_ edges: Edge.Set = .all, topBand: CGFloat? = nil) -> some View {
+        modifier(EdgeDissolveMask(edges: edges, topBand: topBand))
     }
 }
