@@ -33,9 +33,11 @@ never becomes a dialog of its own.
 
 - **The page**: the folder's name over **four empty dots** that fill as digits are typed — the fourth
   digit submits the code — and a round **Touch ID** button in the bottom right, drawn from the app's
-  own control surface with the `touchid` symbol. Esc goes back and drops the request.
+  own control surface with the `touchid` symbol. Esc goes back and drops the request. The page always
+  comes first: the system's own prompt appears only when the Touch ID button is pressed, never on the
+  way in.
 - **Touch ID** is `deviceOwnerAuthentication`, so the Mac's own password answers when the fingerprint
-  cannot. With no PIN set the page is just the button; with a PIN it offers both ways in.
+  cannot. Without a PIN set the page is the button alone, saying so; with a PIN it offers both ways in.
 - **The PIN is four digits, one for the whole app**, set in the pane's *Unlock PIN* section. It is
   stored as a salted SHA-256 hash (100 000 rounds) in the login keychain under the scope
   `folder-lock-pin`, never as digits, and changing or removing it asks for the current one. It is a

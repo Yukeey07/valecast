@@ -86,7 +86,7 @@ struct FolderUnlockScreen: PaletteScreen {
     private var status: String {
         if coordinator.isAuthenticating { return String(localized: "Waiting for Touch ID…") }
         guard coordinator.pinAvailable else {
-            return String(localized: "Unlock to open this folder")
+            return String(localized: "Press the Touch ID button to unlock, or set a PIN in App Folders")
         }
         return String(localized: "Enter your PIN to open this folder")
     }

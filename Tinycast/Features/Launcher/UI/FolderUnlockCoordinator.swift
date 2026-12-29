@@ -27,19 +27,13 @@ final class FolderUnlockCoordinator {
     var pinAvailable: Bool { locks.hasPIN }
 
     /// What the launcher calls: an unlocked folder is answered at once, a locked one asks — every time.
+    /// The Valecast page always comes first; the system's prompt waits for its own button.
     func open(_ folder: AppFolder, action: @escaping () -> Void) {
         guard locks.isLocked(folder) else { return action() }
         pending = action
         self.folder = folder
         failure = nil
-        if locks.hasPIN {
-            present(folder)
-        } else {
-            authenticate(with: folder) { [weak self] unlocked in
-                guard unlocked else { return }
-                self?.succeeded()
-            }
-        }
+        present(folder)
     }
 
     /// The page's PIN path: the four digits, checked against the record.
