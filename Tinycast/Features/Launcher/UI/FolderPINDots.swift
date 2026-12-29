@@ -1,7 +1,8 @@
 import SwiftUI
 
-/// The code pad: a row of empty dots that fill as digits are typed. The view takes the keystrokes
-/// itself, so the page around it shows nothing else and the pad owns the keyboard while it is up.
+/// The code pad: a row of empty dots that fill as digits are typed. It takes the keystrokes itself —
+/// through `PINKeyCapture` — so the page around it shows nothing else and the code can be typed the
+/// moment the pad appears, without clicking anything first.
 struct FolderPINDots: View {
     static let length = 4
 
@@ -10,8 +11,6 @@ struct FolderPINDots: View {
     let onSubmit: (String) -> Void
     /// Smaller dots, for the Settings pane's row.
     var compact = false
-
-    @FocusState private var focused: Bool
 
     private var dot: CGFloat { compact ? 12 : 16 }
 
@@ -27,25 +26,27 @@ struct FolderPINDots: View {
                     .frame(width: dot, height: dot)
             }
         }
+        .background(keyboard)
         .contentShape(Rectangle())
-        .focusable()
-        .focused($focused)
-        .onAppear { focused = true }
-        .onKeyPress(phases: .down) { press in
-            guard let character = press.characters.first else { return .ignored }
-            if character.isNumber {
-                guard digits.count < Self.length else { return .handled }
-                digits.append(character)
-                if digits.count == Self.length { onSubmit(digits) }
-                return .handled
-            }
-            if press.key == .delete || press.key == .deleteForward {
-                if !digits.isEmpty { digits.removeLast() }
-                return .handled
-            }
-            return .ignored
-        }
         .accessibilityLabel("PIN")
         .accessibilityValue(String(repeating: "•", count: digits.count))
+    }
+
+    /// Invisible and out of the layout's way: all it does is hold the keyboard.
+    private var keyboard: some View {
+        PINKeyCapture(onDigit: append, onDelete: remove)
+            .frame(width: 1, height: 1)
+            .opacity(0.02)
+    }
+
+    private func append(_ digit: Character) {
+        guard digits.count < Self.length else { return }
+        digits.append(digit)
+        if digits.count == Self.length { onSubmit(digits) }
+    }
+
+    private func remove() {
+        guard !digits.isEmpty else { return }
+        digits.removeLast()
     }
 }

@@ -25,7 +25,6 @@ struct FolderUnlockScreen: PaletteScreen {
 
     private var content: some View {
         VStack(spacing: Theme.Spacing.lg) {
-            Spacer(minLength: 0)
             Image(systemName: "lock.fill")
                 .font(.system(size: 26))
                 .foregroundStyle(.secondary)
@@ -48,15 +47,14 @@ struct FolderUnlockScreen: PaletteScreen {
                     .font(metrics.typography.rowTrailing)
                     .foregroundStyle(.red)
             }
-            Spacer(minLength: 0)
-            HStack {
-                Spacer(minLength: 0)
-                touchIDButton
-            }
-            .padding(.horizontal, metrics.spacing.xl)
-            .padding(.bottom, metrics.spacing.lg)
         }
         .frame(maxWidth: .infinity, maxHeight: .infinity)
+        // The button sits in the corner of the whole page, not of the block above it.
+        .overlay(alignment: .bottomTrailing) {
+            touchIDButton
+                .padding(.trailing, metrics.spacing.xl)
+                .padding(.bottom, metrics.spacing.lg)
+        }
     }
 
     /// The native round button: the app's control surface in a circle, a fingerprint in it.
