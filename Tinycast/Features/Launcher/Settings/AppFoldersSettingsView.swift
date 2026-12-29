@@ -179,7 +179,7 @@ private struct FolderContentsRows: View {
         ForEach(folder.folders, id: \.self) { path in
             FolderSourceRow(folder: folder, path: path)
         }
-        FolderAddRow(folder: folder)
+        FolderAddRows(folder: folder)
     }
 }
 
@@ -191,13 +191,9 @@ private struct FolderNameRow: View {
     @State private var draft = ""
 
     var body: some View {
-        SettingsRow(title: "Name", subtitle: "What this folder is called here") {
-            EmptyView()
-        } trailing: {
+        SettingsEditorField("Name") {
             TextField("Name", text: $draft)
-                .textFieldStyle(.roundedBorder)
-                .frame(width: 180)
-                .accessibilityLabel("Folder name")
+                .settingsEditorTextField()
                 .onAppear { draft = folder.name }
                 .onSubmit { store.setName(folder.id, to: draft) }
                 .onChange(of: store.revision) { _, _ in
@@ -284,29 +280,30 @@ private struct FolderSourceRow: View {
     }
 }
 
-private struct FolderAddRow: View {
+/// The two ways a folder grows, as full-width rows: the same button New Folder is.
+private struct FolderAddRows: View {
     let folder: AppFolder
     @Environment(FolderStore.self) private var store
     @State private var pickingApp = false
 
     var body: some View {
-        SettingsRow(title: "Add") {
-            EmptyView()
-        } trailing: {
-            Button("App…") {
-                pickingApp = true
-            }
-            .popover(isPresented: $pickingApp, arrowEdge: .bottom) {
-                AppPickerPopover(excluded: Set(folder.apps)) { bundleID in
-                    store.add(bundleID, to: folder.id)
-                    pickingApp = false
-                }
-            }
-            Button("File Folder…") {
-                addFileFolder()
-            }
-            .help("List the apps and Finder aliases inside a folder on disk")
+        Button {
+            pickingApp = true
+        } label: {
+            Label("Add App", systemImage: "plus")
         }
+        .popover(isPresented: $pickingApp, arrowEdge: .bottom) {
+            AppPickerPopover(excluded: Set(folder.apps)) { bundleID in
+                store.add(bundleID, to: folder.id)
+                pickingApp = false
+            }
+        }
+        Button {
+            addFileFolder()
+        } label: {
+            Label("Add Folder", systemImage: "plus")
+        }
+        .help("List the apps and Finder aliases inside a folder on disk")
     }
 
     /// A file folder is stored as a path, so the folder lists whatever is in it right now.
