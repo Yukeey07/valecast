@@ -49,10 +49,10 @@ struct ExtensionFormMetrics {
     var checklistRowSpacing: CGFloat { scaled(12) }
     /// Room between the main column's text and the panel's edge; only a sidebar form asks for it.
     var mainColumnInset: CGFloat { scaled(22) }
-    /// Room under the last row so it can be scrolled clear of the bottom fade.
-    var scrollFadeClearance: CGFloat { scaled(28) }
+    /// Room above the first row and below the last so neither rests inside a fade band.
+    var scrollFadeClearance: CGFloat { scaled(18) }
     /// How far the dissolve overshoots an edge; a band a screen's own header owns is just this.
-    var scrollFadeOvershoot: CGFloat { scaled(32) }
+    var scrollFadeOvershoot: CGFloat { scaled(22) }
     /// The gap a separator adds on each side, so a group reads apart from the one before it.
     var separatorSpacing: CGFloat { scaled(4) }
     /// Room above the first row and below the last, so neither touches the bars.
