@@ -16,11 +16,11 @@ carries, in the same order.
   page), the **"Show in search" checkbox** (an unchecked folder answers to nothing in the launcher and
   its alias box greys out), and the **trash** that deletes it.
 - A folder with no alias says so in place of its line's subtitle.
-- The folder's **contents are folded away** under its line: unfold for the **Name** field (the editors'
-  own labelled field, committed with ↵), the apps picked for it (↑/↓ to reorder, − to remove), the file
-  folders it reads (magnifier to reveal, − to remove), and two full-width rows carrying the same plus
-  as **New Folder**: **Add App** (the app picker) and **Add Folder** (a directory picker). Folders open
-  folded, so the pane reads as one line each.
+- The folder's **contents are folded away** under its line: unfold for the **Name** field (the alias's
+  own input line, one row below it), the apps picked for it (↑/↓ to reorder, − to remove), the file
+  folders it reads (magnifier to reveal, − to remove), and two buttons sitting together on the right —
+  **Add App** (the app picker) and **Add Folder** (a directory picker). Folders open folded, so the
+  pane reads as one line each.
 - Name is a label only, and it is edited by unfolding — the line shows the name, the alias is what the
   launcher answers to. Deleting a folder never touches the apps or the folders on disk it pointed at.
 

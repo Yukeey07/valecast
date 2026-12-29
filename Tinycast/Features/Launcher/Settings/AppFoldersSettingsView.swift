@@ -99,6 +99,25 @@ private struct FolderAliasField: View {
     let folder: AppFolder
 
     @Environment(FolderStore.self) private var store
+
+    var body: some View {
+        FolderTextFieldBox(
+            placeholder: "Add Alias", value: folder.alias,
+            accessibilityName: "Alias for \(folder.name)"
+        ) { alias in
+            store.setAlias(folder.id, to: alias)
+        }
+    }
+}
+
+/// The alias's own input line, shared by both of a folder's one-line fields: the card-filled box, the
+/// placeholder that stands in while it is empty, the ✕ that clears it, and a commit when focus leaves.
+private struct FolderTextFieldBox: View {
+    let placeholder: String
+    let value: String
+    let accessibilityName: String
+    let commits: (String) -> Void
+
     @State private var draft = ""
     @State private var focused = false
 
@@ -107,7 +126,7 @@ private struct FolderAliasField: View {
         HStack(spacing: Theme.Spacing.xs) {
             ZStack(alignment: .leading) {
                 if draft.isEmpty {
-                    Text("Add Alias")
+                    Text(placeholder)
                         .font(Theme.Typography.keyCap)
                         .foregroundStyle(Theme.Colors.textSecondary)
                         .allowsHitTesting(false)
@@ -127,30 +146,30 @@ private struct FolderAliasField: View {
                         .foregroundStyle(.tertiary)
                 }
                 .buttonStyle(.plain)
-                .accessibilityLabel("Clear alias for \(folder.name)")
+                .accessibilityLabel("Clear \(accessibilityName)")
             }
         }
-        .onAppear { draft = folder.alias }
+        .onAppear { draft = value }
         // A backup import, another process or an edit elsewhere moves the folder out from under us.
-        .onChange(of: store.revision) { _, _ in
-            if !focused { draft = folder.alias }
+        .onChange(of: value) { _, new in
+            if !focused { draft = new }
         }
         .padding(.horizontal, Theme.Spacing.sm + 1)
         .frame(width: Theme.Size.shortcutRecorder, height: 24)
         .background(shape.fill(Theme.Colors.cardFill))
         .overlay(shape.strokeBorder(Theme.Colors.cardStroke, lineWidth: 1))
         .clipShape(shape)
-        .accessibilityLabel("Alias for \(folder.name)")
+        .accessibilityLabel(Text(accessibilityName))
     }
 
     /// The one commit path — ↵ or focus landing elsewhere.
     private func commit() {
-        store.setAlias(folder.id, to: draft)
-        draft = store.folder(id: folder.id)?.alias ?? ""
+        commits(draft)
+        draft = value
     }
 
     private func revert() {
-        draft = store.folder(id: folder.id)?.alias ?? ""
+        draft = value
         focused = false
     }
 
@@ -183,22 +202,23 @@ private struct FolderContentsRows: View {
     }
 }
 
-/// The folder's label here — a name, never a query; what the launcher answers to is the alias.
+/// The folder's label here — a name, never a query; what the launcher answers to is the alias. It uses
+/// the alias's own input line, so both one-line fields of a folder are the same control.
 private struct FolderNameRow: View {
     let folder: AppFolder
 
     @Environment(FolderStore.self) private var store
-    @State private var draft = ""
 
     var body: some View {
-        SettingsEditorField("Name") {
-            TextField("Name", text: $draft)
-                .settingsEditorTextField()
-                .onAppear { draft = folder.name }
-                .onSubmit { store.setName(folder.id, to: draft) }
-                .onChange(of: store.revision) { _, _ in
-                    draft = store.folder(id: folder.id)?.name ?? ""
-                }
+        SettingsRow(title: "Name", subtitle: "What this folder is called here") {
+            EmptyView()
+        } trailing: {
+            FolderTextFieldBox(
+                placeholder: "Name", value: folder.name,
+                accessibilityName: "Name for \(folder.alias)"
+            ) { name in
+                store.setName(folder.id, to: name)
+            }
         }
     }
 }
