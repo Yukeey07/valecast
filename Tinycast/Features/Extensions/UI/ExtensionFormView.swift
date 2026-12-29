@@ -31,17 +31,14 @@ struct ExtensionFormView: View {
         ScrollViewReader { proxy in
             ScrollView {
                 HStack(alignment: .top, spacing: 0) {
-                    if !screen.sidebar.isEmpty {
-                        sidebarColumn
-                    }
                     VStack(alignment: .leading, spacing: form.rowSpacing) {
                         ForEach(screen.fields) { field in
                             row(field)
                         }
                     }
-                    .padding(.leading, screen.sidebar.isEmpty ? 0 : metrics.spacing.md)
+                    .padding(.trailing, screen.sidebar.isEmpty ? 0 : metrics.spacing.md)
                     // The hairline rides the main column, so it can never fall short of it.
-                    .background(alignment: .leading) {
+                    .background(alignment: .trailing) {
                         if !screen.sidebar.isEmpty {
                             Rectangle()
                                 .fill(Theme.Colors.separator)
@@ -50,6 +47,9 @@ struct ExtensionFormView: View {
                     }
                     // Centred as a block; the label column and controls keep their own widths.
                     .frame(maxWidth: .infinity)
+                    if !screen.sidebar.isEmpty {
+                        sidebarColumn
+                    }
                 }
                 .frame(maxWidth: .infinity)
                 .padding(.vertical, form.formVerticalPadding)
@@ -121,8 +121,13 @@ struct ExtensionFormView: View {
             }
 
         case "Form.Checkbox":
-            labelled(field, showTitle: field.string("title") != nil) {
-                controlView(field, index: index)
+            if !screen.sidebar.isEmpty, field.string("title") == nil {
+                // A checklist item with no title keeps the whole column for its label.
+                controlView(field, index: index, width: mainColumnWidth - metrics.spacing.md)
+            } else {
+                labelled(field, showTitle: field.string("title") != nil) {
+                    controlView(field, index: index)
+                }
             }
 
         case "Form.LinkAccessory":
@@ -197,7 +202,7 @@ struct ExtensionFormView: View {
         }
     }
 
-    /// The sidebar: its own controls and facts, one column left of the fields.
+    /// The sidebar: its own controls and facts, one column right of the fields.
     private var sidebarColumn: some View {
         VStack(alignment: .leading, spacing: form.rowSpacing) {
             ForEach(screen.sidebar) { field in
@@ -441,16 +446,19 @@ private struct ExtensionCheckbox: View {
     private var isOn: Bool { node.bool("value") ?? false }
 
     var body: some View {
-        HStack(spacing: metrics.spacing.sm) {
+        HStack(alignment: .top, spacing: metrics.spacing.sm) {
             box
+                // The box rides the first text line rather than the row's centre, so a wrapped
+                // label reads as a checklist.
+                .padding(.top, form.checkboxFirstLineInset)
             Text(node.string("label") ?? "")
                 .font(metrics.typography.rowTitle)
                 .foregroundStyle(Theme.Colors.textPrimary)
-                .lineLimit(1)
+                .multilineTextAlignment(.leading)
             Spacer(minLength: 0)
         }
         .frame(width: width ?? form.controlWidth, alignment: .leading)
-        .frame(height: form.controlHeight)
+        .frame(minHeight: form.controlHeight, alignment: .leading)
         .contentShape(Rectangle())
         .focusable()
         .focused($focus, equals: index)

@@ -326,16 +326,17 @@ screens hold (see [palette.md](palette.md)).
   than backing out of the command. The footer's Actions half is drawn only when the panel holds more
   than the one action the ⌘↵ pill already runs, so a plain Submit-only form shows just the pill.
 
-  **`Form.Sidebar` gives a form a left column** (this fork's own component, not Raycast's). A form's
+  **`Form.Sidebar` gives a form a right column** (this fork's own component, not Raycast's). A form's
   children may include one `Form.Sidebar`; it is drawn as a column beside the fields, with its own
   controls and descriptions stacked label-over-control rather than label-beside-control. Its
   children are ordinary form fields: they carry values into `Form.values()`, are saved by
-  `storeValue`, and obey the same keys — they simply walk **first** in the flat order, so ↑/↓, ⇥ and
-  `autoFocus` reach the sidebar before the main column. The column is
+  `storeValue`, and obey the same keys — they simply walk **last** in the flat order (left to
+  right), so ↑/↓, ⇥ and `autoFocus` reach the main column first. The column is
   `ExtensionFormMetrics.sidebarWidth` (the `Detail` pane's 240) and each control fills it less its
   inset; the main column restates its centred label/control geometry against the width that
-  remains, and a hairline separates the two. Without a `Form.Sidebar` child the form lays out
-  exactly as before.
+  remains, and a hairline separates the two. In a sidebar form a `Form.Checkbox` **with no
+  `title`** takes the whole main column for its (wrapping) `label` — the checklist shape, box and
+  text on one wrapped line. Without a `Form.Sidebar` child the form lays out exactly as before.
 
   **Every control is drawn by the feature, none by SwiftUI's stock parts.** `ExtensionFieldChrome`
   is the one rounded surface they all share and `ExtensionFormMetrics` the one place their geometry

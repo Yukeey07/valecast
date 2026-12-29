@@ -44,7 +44,7 @@ struct ExtensionScreen: Equatable {
     let items: [Item]
     /// Fields of a Form, in order.
     let fields: [RenderNode]
-    /// A `Form.Sidebar`'s fields — the left column that draws before `fields`.
+    /// A `Form.Sidebar`'s fields — the right column that draws after `fields`.
     let sidebar: [RenderNode]
     let isLoading: Bool
     let navigationTitle: String?
@@ -157,9 +157,9 @@ struct ExtensionScreen: Equatable {
             sidebar = (sidebarNode?.children ?? []).filter { $0.type.hasPrefix("Form.") }
             fields = root.children.filter { $0.type.hasPrefix("Form.") && $0.type != "Form.Sidebar" }
             rows = []
-            // A form's focusable fields are its selectable rows; ↑/↓ and ⇥ walk one order, sidebar first.
+            // A form's focusable fields are its selectable rows; ↑/↓ and ⇥ walk one order, the main column first.
             var fieldItems: [Item] = []
-            for field in sidebar + fields where ExtensionFormField(type: field.type).isFocusable {
+            for field in fields + sidebar where ExtensionFormField(type: field.type).isFocusable {
                 fieldItems.append(Item(node: field, index: fieldItems.count))
             }
             items = fieldItems

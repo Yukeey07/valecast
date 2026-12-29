@@ -35,6 +35,8 @@ struct ExtensionFormMetrics {
     /// `NSTextView`'s line-fragment padding, taken off so its text aligns with a field's.
     var textViewGutter: CGFloat { scaled(5) }
     var checkboxSize: CGFloat { scaled(14) }
+    /// The box drops onto a row's first text line; a wrapped label then reads as a checklist.
+    var checkboxFirstLineInset: CGFloat { scaled(2) }
     /// The gap between one labelled row and the next, tuned by eye rather than derived.
     var rowSpacing: CGFloat { scaled(18) }
     /// The gap a separator adds on each side, so a group reads apart from the one before it.
