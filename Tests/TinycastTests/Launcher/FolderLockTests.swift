@@ -51,20 +51,20 @@ import Testing
         #expect(second.verify("90210"))
     }
 
-    @Test func anUnlockLastsThisRunOnlyAndLockingForgetsIt() {
+    @Test func anEditingUnlockIsRememberedAndALockForgetsIt() {
         let store = FolderLockStore(storage: InMemoryPINStorage())
         let locked = AppFolder(name: "Private", alias: "private", isLocked: true)
         let open = AppFolder(name: "Public", alias: "public")
 
-        #expect(!store.isOpen(locked))
+        #expect(!store.mayEdit(locked))
+        #expect(store.isLocked(locked))
         #expect(!store.isLocked(open))
-        #expect(store.isOpen(open), "an unlocked folder never asks")
-        #expect(!store.isOpen(locked), "but a locked one does")
+        #expect(store.mayEdit(open), "an unlocked folder needs no key to edit")
 
-        store.markOpen(locked.id)
-        #expect(store.isOpen(locked), "once opened, it stays open for this run")
-        store.forget(locked.id)
-        #expect(!store.isOpen(locked), "and locking it again asks at once")
+        store.grantEditing(locked.id)
+        #expect(store.mayEdit(locked), "once opened in Settings, its contents stay visible for the run")
+        store.revokeEditing(locked.id)
+        #expect(!store.mayEdit(locked), "locking it again hides them at once")
     }
 
     @Test func aFolderStoredBeforeLocksExistedIsNotLocked() throws {

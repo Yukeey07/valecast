@@ -817,7 +817,7 @@ final class AppIndex {
     /// window it opens holds the apps. A locked folder says so, and wears a padlock instead of a folder.
     func folderEntry(_ folder: AppFolder, visibility: VisibilityStore) -> AppEntry {
         let count = items(in: folder, visibility: visibility).count
-        let locked = locks.isLocked(folder) && !locks.isOpen(folder)
+        let locked = locks.isLocked(folder)
         let apps = count == 1 ? String(localized: "1 app") : String(localized: "\(count) apps")
         return AppEntry(
             id: AppFolder.entryID(folder.id),

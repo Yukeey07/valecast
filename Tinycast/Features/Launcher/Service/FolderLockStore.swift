@@ -1,17 +1,18 @@
 import Foundation
 
-/// Which folders are locked, which of them this session has opened, and the PIN that opens them.
-/// Unlocking is never persisted: quitting the app relocks everything that is locked.
+/// Which folders are locked, the PIN that opens them, and the folders this run has opened *for
+/// editing* in Settings. The launcher never remembers an unlock: opening a locked folder asks every
+/// time, and quitting relocks everything.
 @MainActor
 @Observable
 final class FolderLockStore {
     private static let scope = "folder-lock-pin"
 
     private let storage: any FolderPINStorage
-    /// Folders opened since the app started; a lock, an edit or a quit takes them back out.
-    private(set) var unlocked: Set<UUID> = []
+    /// Folders unlocked for the Settings pane only; the launcher's own gate always asks.
+    private(set) var editing: Set<UUID> = []
     private(set) var pinRecord: FolderPINHash.Record?
-    /// `AppIndex` includes this in its result key, so an unlock re-answers the very next query.
+    /// `AppIndex` includes this in its result key, so a change re-answers the very next query.
     private(set) var revision = 0
 
     init(storage: (any FolderPINStorage)? = nil) {
@@ -31,19 +32,19 @@ final class FolderLockStore {
 
     func isLocked(_ folder: AppFolder) -> Bool { folder.isLocked }
 
-    /// A folder asks before it opens: unlocked folders always answer yes.
-    func isOpen(_ folder: AppFolder) -> Bool {
-        !folder.isLocked || unlocked.contains(folder.id)
+    /// Settings may show a locked folder's contents once they have been opened here; the launcher may not.
+    func mayEdit(_ folder: AppFolder) -> Bool {
+        !folder.isLocked || editing.contains(folder.id)
     }
 
-    func markOpen(_ id: UUID) {
-        guard unlocked.insert(id).inserted else { return }
+    func grantEditing(_ id: UUID) {
+        guard editing.insert(id).inserted else { return }
         revision &+= 1
     }
 
-    /// Locking forgets the session's unlock, so the next open asks again.
-    func forget(_ id: UUID) {
-        guard unlocked.remove(id) != nil else { return }
+    /// Locking the folder again, or quitting, forgets the editing unlock.
+    func revokeEditing(_ id: UUID) {
+        guard editing.remove(id) != nil else { return }
         revision &+= 1
     }
 

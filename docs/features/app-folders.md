@@ -26,23 +26,25 @@ carries, in the same order.
 
 ## Locked folders
 
-A folder can be locked — the padlock on its line in the pane. A locked folder asks for **Touch ID**
-(which the system backs with the Mac's own password) or the **PIN** set in the pane's *Unlock PIN*
-section, before its page opens in the launcher and before its contents can be seen in Settings.
+A folder can be locked — the padlock on its line in the pane. Opening a locked folder asks **every
+time**: nothing is remembered for the launcher, so the next time the alias is typed the question comes
+back. The challenge stays inside Valecast — a page in the palette, or a row in the Settings pane — and
+never becomes a dialog of its own.
 
-- Locking is total inside the app: the launcher's row for a locked folder wears a padlock instead of a
-  folder and says `Locked · N apps`, its page is only pushed once the question is answered, and its
-  Settings contents are a single `Unlock` row until it is. Opening it from a shortcut asks the same way.
-- The unlock lasts **for the run of the app only**; quitting relocks everything. Pressing the padlock
-  on relocks at once; pressing it off (removing the lock for good) asks first.
-- With no PIN set, the system prompt is the only path. With a PIN set, the unlock window offers both:
-  the PIN field and *Unlock with Touch ID*.
-- The PIN is **one for the whole app**, at least four digits, and changing or removing it asks for the
-  current one.
-- It is a convenience code, not a second strong credential: it is stored as a salted SHA-256 hash
-  (100 000 rounds) in the login keychain under the scope `folder-lock-pin`, never as digits — but a
-  four-digit code is guessable by anyone who can brute-force that record, so Touch ID or the Mac's
-  password is the path that actually protects the folder.
+- **The page**: the folder's name over **four empty dots** that fill as digits are typed — the fourth
+  digit submits the code — and a round **Touch ID** button in the bottom right, drawn from the app's
+  own control surface with the `touchid` symbol. Esc goes back and drops the request.
+- **Touch ID** is `deviceOwnerAuthentication`, so the Mac's own password answers when the fingerprint
+  cannot. With no PIN set the page is just the button; with a PIN it offers both ways in.
+- **The PIN is four digits, one for the whole app**, set in the pane's *Unlock PIN* section. It is
+  stored as a salted SHA-256 hash (100 000 rounds) in the login keychain under the scope
+  `folder-lock-pin`, never as digits, and changing or removing it asks for the current one. It is a
+  convenience code, not a second strong credential: a four-digit code is guessable by anyone who can
+  brute-force that record, so Touch ID or the Mac's password is what actually protects the folder.
+- In **Settings** a locked folder's contents are a single locked row carrying the same dots and Touch
+  ID button; opening it there reveals the contents for the rest of the run, and locking the folder
+  again hides them at once. Removing the lock for good asks for Touch ID or the password; adding one
+  never asks.
 
 ## File folders
 
@@ -109,8 +111,8 @@ plain files skipped).
 
 `FolderLockTests` covers the lock itself: a PIN kept as a salted hash that matches only itself (and
 never twice the same record), setting/verifying/changing/removing it, a second store reading the same
-storage, an unlock that lasts the run and a lock that forgets it, and a folder stored before locks
-existed reading as unlocked.
+storage, the Settings-only editing unlock (granted, revoked, and never granted to an unlocked folder),
+and a folder stored before locks existed reading as unlocked.
 
 `AppInstallationTests` runs the real index over scratch `.app` fixtures:
 `aFolderAliasAnswersWithTheFolderItself` (one folder row, its name and count, the row pointing back at

@@ -29,6 +29,8 @@ enum PaletteMode: String, CaseIterable, Identifiable {
     case extensionCommand
     /// A launcher folder's own page, pushed by typing its alias.
     case folder
+    /// A locked folder's challenge: four dots, and Touch ID in the corner.
+    case folderUnlock
 
     var id: String { rawValue }
 
@@ -61,6 +63,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         case .dictionary: return "book.closed"
         case .extensionCommand: return "puzzlepiece.extension"
         case .folder: return "folder"
+        case .folderUnlock: return "lock.fill"
         }
     }
     var placeholder: String {
@@ -92,6 +95,7 @@ enum PaletteMode: String, CaseIterable, Identifiable {
         // Replaced by the command's own `searchBarPlaceholder` whenever it declares one.
         case .extensionCommand: return String(localized: "Search…")
         case .folder: return String(localized: "Search this folder's apps…")
+        case .folderUnlock: return String(localized: "Enter your PIN")
         }
     }
 }

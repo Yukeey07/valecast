@@ -296,10 +296,11 @@ struct AppInstallationTests {
         #expect(row.subtitle == "Locked · 1 app")
         #expect(row.symbolName == "lock.fill", "a locked folder wears the padlock, not the folder")
 
-        launcher.locks.markOpen(folder.id)
-        let opened = try #require(launcher.results("private").entries.first)
-        #expect(opened.subtitle == "1 app", "an opened folder is an ordinary folder row")
-        #expect(opened.symbolName == nil)
+        // Access never remembers: opening the page leaves the row locked for the next time.
+        launcher.locks.grantEditing(folder.id)
+        let edited = try #require(launcher.results("private").entries.first)
+        #expect(edited.subtitle == "Locked · 1 app", "the launcher asks again next time")
+        #expect(edited.symbolName == "lock.fill")
     }
 
     /// A file folder in a folder: the apps inside it join the list, indexed or not.

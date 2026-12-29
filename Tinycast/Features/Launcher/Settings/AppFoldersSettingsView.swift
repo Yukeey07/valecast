@@ -97,10 +97,13 @@ private struct LauncherFolderRow: View {
             Button {
                 if folder.isLocked {
                     // Taking the lock off for good proves identity first; putting it on never asks.
-                    unlock.confirm(folder) { store.setLocked(folder.id, locked: false) }
+                    unlock.authenticate(with: folder) { unlocked in
+                        guard unlocked else { return }
+                        store.setLocked(folder.id, locked: false)
+                    }
                 } else {
                     store.setLocked(folder.id, locked: true)
-                    locks.forget(folder.id)
+                    locks.revokeEditing(folder.id)
                 }
             } label: {
                 Image(systemName: folder.isLocked ? "lock.fill" : "lock.open")
@@ -218,15 +221,8 @@ private struct FolderContentsRows: View {
 
     var body: some View {
         let folder = current
-        if folder.isLocked, !locks.isOpen(folder) {
-            SettingsRow(title: "Locked", subtitle: "Unlock to see and edit this folder's apps") {
-                Image(systemName: "lock.fill")
-                    .foregroundStyle(.secondary)
-            } trailing: {
-                Button("Unlock") {
-                    unlock.confirm(folder) { locks.markOpen(folder.id) }
-                }
-            }
+        if folder.isLocked, !locks.mayEdit(folder) {
+            FolderUnlockRow(folder: folder) { locks.grantEditing(folder.id) }
         } else {
             FolderNameRow(folder: folder)
             ForEach(folder.apps, id: \.self) { bundleID in
@@ -240,6 +236,56 @@ private struct FolderContentsRows: View {
     }
 }
 
+/// The locked folder's own row, unfolded: the same dots as the page, and Touch ID beside them. The
+/// keypad is the row's, so nothing leaves Valecast and nothing asks in a system dialog.
+private struct FolderUnlockRow: View {
+    let folder: AppFolder
+    let onUnlocked: () -> Void
+
+    @Environment(FolderLockStore.self) private var locks
+    @Environment(FolderUnlockCoordinator.self) private var unlock
+    @State private var digits = ""
+    @State private var failure: String?
+
+    var body: some View {
+        SettingsRow(
+            title: "Locked",
+            subtitle: failure ?? String(localized: "Enter your PIN or use Touch ID to edit this folder")
+        ) {
+            Image(systemName: "lock.fill")
+                .foregroundStyle(.secondary)
+        } trailing: {
+            if locks.hasPIN {
+                FolderPINDots(
+                    digits: $digits, onSubmit: submit, compact: true)
+            }
+            Button {
+                unlock.authenticate(with: folder) { unlocked in
+                    guard unlocked else {
+                        failure = unlock.failure
+                        return
+                    }
+                    onUnlocked()
+                }
+            } label: {
+                Image(systemName: "touchid")
+            }
+            .buttonStyle(.borderless)
+            .help("Unlock with Touch ID")
+            .accessibilityLabel(Text("Unlock with Touch ID"))
+        }
+    }
+
+    private func submit(_ pin: String) {
+        guard locks.verify(pin) else {
+            failure = String(localized: "That PIN doesn't match.")
+            digits = ""
+            return
+        }
+        onUnlocked()
+    }
+}
+
 /// Setting, changing and removing the PIN a locked folder can be opened with. Changing or removing it
 /// asks for the PIN that is already set — it is the one credential this pane can check by itself.
 private struct FolderPINRows: View {
@@ -248,7 +294,7 @@ private struct FolderPINRows: View {
     @State private var newPIN = ""
     @State private var message: String?
 
-    private var isUsable: Bool { newPIN.count >= 4 && newPIN.allSatisfy(\.isNumber) }
+    private var isUsable: Bool { newPIN.count == FolderPINDots.length && newPIN.allSatisfy(\.isNumber) }
 
     var body: some View {
         if locks.hasPIN {
@@ -311,7 +357,7 @@ private struct FolderPINRows: View {
 
     private func requireUsablePIN() -> Bool {
         guard isUsable else {
-            message = String(localized: "Use at least 4 digits.")
+            message = String(localized: "Use exactly \(FolderPINDots.length) digits.")
             return false
         }
         return true

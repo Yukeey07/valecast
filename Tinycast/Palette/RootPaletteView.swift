@@ -64,6 +64,8 @@ struct RootPaletteView: View {
                 session: uninstall, core: core, vm: vm, openActions: openActions)
         case .folder:
             return FolderScreen(folder: vm.openFolder, core: core, vm: vm)
+        case .folderUnlock:
+            return FolderUnlockScreen(coordinator: core.folderUnlock, core: core, vm: vm)
         case .quicklinks:
             return QuicklinkListScreen(
                 store: quicklinks, core: core, vm: vm, openActions: openActions,
@@ -519,7 +521,7 @@ struct RootPaletteView: View {
                 }
                 if vm.mode != .menuSearch { menuSearch.reset() }
                 if vm.mode != .switchWindows { windowSwitch.reset() }
-                if vm.mode != .meetingDetails { calendarStore.clearDetails() }
+                if vm.mode != .folderUnlock { core.folderUnlock.cancel() }
                 if vm.mode != .rooms, vm.mode != .roomWindows { core.roomCoordinator.screensDidClose() }
                 // Leaving the screen any other way than Escape still ends the command's session.
                 if vm.mode != .extensionCommand, extensions.running != nil {

@@ -284,7 +284,8 @@ final class AppCore {
         paletteCoordinator: paletteCoordinator, settingsCoordinator: settingsCoordinator,
         core: self)
     @ObservationIgnored private(set) lazy var folderUnlock = FolderUnlockCoordinator(
-        locks: folderLocks, activation: activationPolicy)
+        locks: folderLocks,
+        present: { [weak self] _ in self?.paletteCoordinator.showPalette(mode: .folderUnlock) })
     @ObservationIgnored private(set) lazy var planUsageCoordinator = PlanUsageCoordinator(
         monitor: planUsage, settings: settings, aiSettings: aiSettings, installedAI: installedAI,
         subscription: chatGPTSubscription, core: self)
