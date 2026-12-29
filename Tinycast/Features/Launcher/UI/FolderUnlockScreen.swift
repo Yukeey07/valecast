@@ -11,11 +11,15 @@ struct FolderUnlockScreen: PaletteScreen {
 
     private var metrics: InterfaceMetrics { core.settings.interfaceSize.metrics }
 
-    /// Nothing to select: the page is a question, so it has no rows and owns the keyboard.
+    /// Nothing to select: the page is a question, so it has no rows, owns the keyboard, and shows no
+    /// footer — the Touch ID button is what holds the bottom-right corner.
     var rows: [AppEntry] { [] }
     var primaryActionTitle: String { String(localized: "Unlock") }
     var hidesSearchField: Bool { true }
+    var actsWithoutRows: Bool { false }
 
+    func hasPrimaryAction(at selection: Int) -> Bool { false }
+    func hasActions(at selection: Int) -> Bool { false }
     func secondary(at selection: Int) -> Bool { false }
     func activate(at selection: Int) {}
 
