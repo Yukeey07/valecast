@@ -1,6 +1,6 @@
 import Foundation
 
-/// A part of Tinycast run as this executable with its identity, so only Tinycast's code runs as one.
+/// A part of Valecast run as this executable with its identity, so only Valecast's code runs as one.
 nonisolated enum ProcessRole: String, Sendable {
     case main
     case settings

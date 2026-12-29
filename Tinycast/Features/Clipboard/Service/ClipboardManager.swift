@@ -88,7 +88,7 @@ final class ClipboardManager: PasteboardCaptureControlling {
         poll()
     }
 
-    /// For a ⌘C Tinycast sends itself, whose copy is read and restored but never recorded.
+    /// For a ⌘C Valecast sends itself, whose copy is read and restored but never recorded.
     func pauseCapture() {
         prepareForTinycastPasteboardMutation()
         isCapturePaused = true

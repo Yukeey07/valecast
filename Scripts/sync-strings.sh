@@ -16,13 +16,13 @@ else
     exit 2
 fi
 
-xcodebuild build -project Tinycast.xcodeproj -scheme Tinycast -configuration Debug \
+xcodebuild build -project Valecast.xcodeproj -scheme Valecast -configuration Debug \
     "${settings[@]}" -derivedDataPath "$DERIVED" -quiet
 
 # A read loop rather than `mapfile`, which is bash 4 — macOS ships bash 3.2.
 args=()
 while IFS= read -r f; do args+=(--stringsdata "$f"); done < <(
-    find "$DERIVED/Build/Intermediates.noindex/Tinycast.build/Debug/Tinycast.build" \
+    find "$DERIVED/Build/Intermediates.noindex/Valecast.build/Debug/Valecast.build" \
         -name '*.stringsdata'
 )
 if [[ ${#args[@]} -eq 0 ]]; then

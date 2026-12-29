@@ -250,7 +250,7 @@ final class QuicklinkCoordinator {
         _ quicklink: Quicklink, link: String, forcingDefaultApp: Bool
     ) -> Task<Void, Never>? {
         if effects.isPaletteVisible() { effects.hidePalette(false) }
-        // Tinycast's own link stays in-process: chosen here, so it never asks or steals focus.
+        // Valecast's own link stays in-process: chosen here, so it never asks or steals focus.
         if let url = URL(string: link), effects.handlesDeepLink(url) {
             effects.openDeepLink(url, .tinycast)
             return nil

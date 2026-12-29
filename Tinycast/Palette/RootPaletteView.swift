@@ -232,12 +232,12 @@ struct RootPaletteView: View {
                     }
                 },
                 PopoverMenuItem(
-                    title: String(localized: "About Tinycast"), systemImage: "info.circle",
+                    title: String(localized: "About Valecast"), systemImage: "info.circle",
                     startsSection: true
                 ) {
                     core.settingsCoordinator.showAbout()
                 },
-                PopoverMenuItem(title: String(localized: "Support Tinycast"), systemImage: "heart") {
+                PopoverMenuItem(title: String(localized: "Support Valecast"), systemImage: "heart") {
                     core.supportCoordinator.showSupport()
                 },
                 PopoverMenuItem(

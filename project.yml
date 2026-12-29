@@ -1,4 +1,4 @@
-name: Tinycast
+name: Valecast
 options:
   bundleIdPrefix: com.abueammar.tinycast
   deploymentTarget:
@@ -18,6 +18,8 @@ settings:
     # A stable self-signed identity keeps the Accessibility grant across rebuilds. docs/signing.md
     CODE_SIGN_IDENTITY: "Tinycast Self-Signed"
     SWIFT_STRICT_CONCURRENCY: complete
+    PRODUCT_NAME: Valecast
+    TINYCAST_DISPLAY_NAME: Valecast
     TINYCAST_BUNDLE_IDENTIFIER: com.abueammar.tinycast
     TINYCAST_URL_SCHEME: tinycast
     # iCloud needs a profile, so only a build that names one swaps in TinycastCloud.entitlements.
@@ -26,13 +28,14 @@ settings:
   configs:
     Debug:
       TINYCAST_BUNDLE_IDENTIFIER: com.abueammar.tinycast.dev
+      TINYCAST_DISPLAY_NAME: Valecast Dev
       TINYCAST_CLOUDKIT_ENVIRONMENT: Development
       TINYCAST_APS_ENVIRONMENT: development
       # Its own scheme too, so a link never lands in whichever channel macOS happens to pick.
       TINYCAST_URL_SCHEME: tinycast-dev
-      DICTATION_EXECUTABLE_NAME: Tinycast Dev Dictation
+      DICTATION_EXECUTABLE_NAME: Valecast Dev Dictation
     Release:
-      DICTATION_EXECUTABLE_NAME: Tinycast Dictation
+      DICTATION_EXECUTABLE_NAME: Valecast Dictation
       TINYCAST_CLOUDKIT_ENVIRONMENT: Production
       TINYCAST_APS_ENVIRONMENT: production
       # Release-only: library validation refuses Debug's `.debug.dylib`, whose team never matches.
@@ -44,17 +47,17 @@ settings:
       DEAD_CODE_STRIPPING: YES
 
 schemes:
-  Tinycast:
+  Valecast:
     build:
       targets:
-        Tinycast: all
+        Valecast: all
     test:
       language: en
       targets:
-        - TinycastTests
+        - ValecastTests
 
 targets:
-  Tinycast:
+  Valecast:
     type: application
     platform: macOS
     sources:
@@ -119,9 +122,9 @@ targets:
       configs:
         # Debug is its own channel, so a local build never corrupts the installed app's state.
         Debug:
-          PRODUCT_NAME: Tinycast Dev
+          PRODUCT_NAME: Valecast Dev
 
-  TinycastTests:
+  ValecastTests:
     type: bundle.unit-test
     platform: macOS
     sources:
@@ -138,7 +141,7 @@ targets:
       - Tinycast/Features/Dictation/Helper/DictationTokenizer.swift
       - Tinycast/Features/Dictation/Helper/DictationMel.swift
     dependencies:
-      - target: Tinycast
+      - target: Valecast
     configFiles:
       Debug: Config/Tinycast.xcconfig
     settings:
@@ -146,7 +149,7 @@ targets:
         PRODUCT_BUNDLE_IDENTIFIER: "$(TINYCAST_BUNDLE_IDENTIFIER).tests"
         GENERATE_INFOPLIST_FILE: YES
         # Explicit: the host is named after Debug's product, not after its target.
-        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Tinycast Dev.app/Contents/MacOS/Tinycast Dev"
+        TEST_HOST: "$(BUILT_PRODUCTS_DIR)/Valecast Dev.app/Contents/MacOS/Valecast Dev"
         BUNDLE_LOADER: "$(TEST_HOST)"
 
   ClipboardTextHelper:

@@ -310,10 +310,10 @@ struct MCPTests {
         (.http(url: "https://mcp.linear.app/mcp", headerName: "Authorization"), true, true)
     ]
 
-    /// Codex and Claude start their own copy of a local server; Tinycast's would be the second.
+    /// Codex and Claude start their own copy of a local server; Valecast's would be the second.
     @Test(arguments: copies)
     func onlyOneCopyOfALocalServerRuns(_ transport: MCPTransportKind, _ cliRoute: Bool, _ runsHere: Bool) {
         let server = MCPServer(name: "Server", slug: "server", transport: transport)
-        #expect(server.runsInTinycast(whileCLIRouteSelected: cliRoute) == runsHere)
+        #expect(server.runsInValecast(whileCLIRouteSelected: cliRoute) == runsHere)
     }
 }

@@ -24,7 +24,7 @@ struct DictationTests {
     }
 
     @Test(arguments: [
-        ("Tinycast", "Use", "again", " Tinycast "), ("world", "Hello.", "", " world"),
+        ("Valecast", "Use", "again", " Valecast "), ("world", "Hello.", "", " world"),
         ("hello", "", "", "hello"), ("World.", "Hello ", ")", "World.")
     ])
     func withoutAdaptingCapitalizationOnlySpacingChanges(

@@ -266,7 +266,7 @@ extension SnippetsTests {
                 actual: .init(content: "External before save"))
         ) {
             try competing.save(
-                Snippet(name: "Boundary", text: "Tinycast edit"), fileURL: original.fileURL,
+                Snippet(name: "Boundary", text: "Valecast edit"), fileURL: original.fileURL,
                 expectedRevision: original.sourceRevision)
         }
         #expect(try String(contentsOf: original.fileURL, encoding: .utf8) == "External before save")

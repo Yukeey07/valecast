@@ -64,7 +64,7 @@ enum Permissions {
     }
 
     static var appControlInstructions: String {
-        String(localized: "Allow Tinycast under “\(appControlName)” in System Settings.")
+        String(localized: "Allow Valecast under “\(appControlName)” in System Settings.")
     }
 
     static func appControlAccess() -> AppControlAccess {
@@ -120,7 +120,7 @@ enum Permissions {
         NSWorkspace.shared.open(url)
     }
 
-    /// Implied by the Accessibility grant, unless Tinycast is switched off under Input Monitoring.
+    /// Implied by the Accessibility grant, unless Valecast is switched off under Input Monitoring.
     static func hasInputMonitoring() -> Bool {
         IOHIDCheckAccess(kIOHIDRequestTypeListenEvent) == kIOHIDAccessTypeGranted
     }
@@ -150,7 +150,7 @@ enum Permissions {
         switch EKEventStore.authorizationStatus(for: .event) {
         case .fullAccess: return .granted
         case .notDetermined: return .notDetermined
-        // Write-only is the same as nothing here: Tinycast only ever reads.
+        // Write-only is the same as nothing here: Valecast only ever reads.
         default: return .denied
         }
     }

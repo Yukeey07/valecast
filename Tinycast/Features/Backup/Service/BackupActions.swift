@@ -8,7 +8,7 @@ extension UTType {
 
 @MainActor
 enum BackupActions {
-    // MARK: - Tinycast native (own file panels; dialogs come from `AppCore`)
+    // MARK: - Valecast native (own file panels; dialogs come from `AppCore`)
 
     /// The shared save panel; an accessory app must activate first or it opens behind.
     static func chooseSaveLocation(named base: String, type: UTType = .json) -> URL? {
@@ -35,7 +35,7 @@ enum BackupActions {
         return panel.url
     }
 
-    // MARK: - Tinycast backups
+    // MARK: - Valecast backups
 
     /// Composes off-main, then seals — a clipboard history runs to gigabytes.
     static func exportBackup(
@@ -73,7 +73,7 @@ enum BackupActions {
     }
 
     static func runExportCommand(core: AppCore) async {
-        guard let destination = chooseSaveLocation(named: "Tinycast", type: .tinycastBackup) else { return }
+        guard let destination = chooseSaveLocation(named: "Valecast", type: .tinycastBackup) else { return }
         do {
             let result = try await exportBackup(core: core, categories: BackupCategory.all, to: destination)
             await present(
@@ -206,7 +206,7 @@ enum BackupActions {
             parts.append(String(localized: "Imported \(imported.formatted(.list(type: .and)))."))
         }
         if raycast && !parts.isEmpty {
-            parts.append(String(localized: "Quit and reopen Tinycast to finish."))
+            parts.append(String(localized: "Quit and reopen Valecast to finish."))
         }
 
         let settings = summary.settings ?? SettingsBackup.ApplySummary()

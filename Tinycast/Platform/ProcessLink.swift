@@ -4,7 +4,7 @@ import os
 /// Generous: one defaults delta after a backup import carries every library at once.
 private let maximumFrameBytes = 32 << 20
 
-/// Typed messages both ways between two Tinycast processes, delivered on the main actor in order.
+/// Typed messages both ways between two Valecast processes, delivered on the main actor in order.
 @MainActor
 final class ProcessLink<Outgoing: Encodable & Sendable, Incoming: Decodable & Sendable> {
     var onReceive: ((Incoming) -> Void)?

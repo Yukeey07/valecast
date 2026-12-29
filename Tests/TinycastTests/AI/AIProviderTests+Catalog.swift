@@ -369,7 +369,7 @@ private enum CatalogFixtures {
     ) throws -> URLRequest {
         let url = try #require(URL(string: baseURL))
         return try AIModelDiscovery.query(
-            provider: provider, baseURL: url, apiKey: apiKey, appTitle: "Tinycast", headers: headers
+            provider: provider, baseURL: url, apiKey: apiKey, appTitle: "Valecast", headers: headers
         ).request
     }
 }

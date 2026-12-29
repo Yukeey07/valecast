@@ -6,9 +6,10 @@ in JavaScriptCore. It tracks upstream **v0.22.0** and adds experimental interfac
 starting with the combined form view (`<Form.Sidebar>`, see
 [docs/features/extensions.md](docs/features/extensions.md)).
 
-Fork-only changes live on the `valecast` branch; `v0.22` is the pristine upstream tag. Internal
-identifiers — targets, bundle ids, script names — deliberately keep their `Tinycast` names so
-upstream releases stay mergeable.
+Fork-only changes live on the `valecast` branch; `v0.22` is the pristine upstream tag. The app,
+its launcher commands, permission prompts and all eight localizations say **Valecast**; a few
+repo-internal names (the Swift module, bundle ids, `TINYCAST_*` build settings, script filenames)
+keep their `Tinycast` spelling so upstream stays mergeable.
 
 ---
 

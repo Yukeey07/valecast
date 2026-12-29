@@ -27,7 +27,7 @@ enum DeepLinkConsentPolicy {
         return (entryID, input)
     }
 
-    /// Opening a Tinycast screen is harmless; acting outside Tinycast is not.
+    /// Opening a Valecast screen is harmless; acting outside Valecast is not.
     static func requiresConsent(_ action: HotKeyAction) -> Bool {
         switch action {
         case .command(let id):

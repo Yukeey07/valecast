@@ -3,7 +3,7 @@ import Testing
 
 @testable import Tinycast
 
-/// Every board is `NSPasteboard.withUniqueName()`: on `.general` a running Tinycast records the copy.
+/// Every board is `NSPasteboard.withUniqueName()`: on `.general` a running Valecast records the copy.
 @MainActor
 struct PasteboardTests {
     nonisolated static let cap = ClipboardManager.maxCapturedFiles

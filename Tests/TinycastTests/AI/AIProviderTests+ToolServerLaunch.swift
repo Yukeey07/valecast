@@ -12,7 +12,7 @@ extension AIProviderTests {
         #expect(arguments.contains("mcp_servers.files.enabled=false"), "one named like ours too")
     }
 
-    /// No table of the reader's merges into a name of Tinycast's own.
+    /// No table of the reader's merges into a name of Valecast's own.
     @Test func tinycastsServersGoByNamesOfTheirOwn() {
         let arguments = LaunchFixtures.codexArguments
         #expect(arguments.contains("mcp_servers.tinycast-files.enabled=true"))
@@ -88,7 +88,7 @@ extension AIProviderTests {
     }
 
     @Test(arguments: [("tinycast-files", "files"), ("files", nil), ("tinycast-", nil)] as [(String, String?)])
-    func aNameCodexReportsMapsBackToAHandleOnlyWhenItIsTinycasts(_ name: String, _ handle: String?) {
+    func aNameCodexReportsMapsBackToAHandleOnlyWhenItIsValecasts(_ name: String, _ handle: String?) {
         #expect(CodexMCPLaunch.handle(ofServer: name) == handle)
     }
 
@@ -338,7 +338,7 @@ extension AIProviderTests {
 
     // MARK: Claude control frames
 
-    /// The consent channel is the SDK's undocumented one; this is all of it Tinycast speaks.
+    /// The consent channel is the SDK's undocumented one; this is all of it Valecast speaks.
     @Test func aCanUseToolFrameDecodesIntoTheIdToAnswerAndTheCallToAskAbout() throws {
         let request = try #require(ClaudeControlProtocol.request(try LaunchFixtures.canUseToolFrame()))
         #expect(request.id == "r1")

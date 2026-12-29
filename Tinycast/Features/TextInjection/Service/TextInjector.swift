@@ -162,7 +162,7 @@ final class TextInjector {
         }
     }
 
-    /// A hotkey's target comes from `frontmostApplication`, which can be Tinycast itself.
+    /// A hotkey's target comes from `frontmostApplication`, which can be Valecast itself.
     private func targetAcceptsInjection(_ targetApp: NSRunningApplication) -> Bool {
         !targetApp.isTerminated && targetApp.bundleIdentifier != Bundle.main.bundleIdentifier
             && !IsSecureEventInputEnabled()
@@ -605,7 +605,7 @@ final class TextInjector {
         guard !Task.isCancelled, targetAcceptsInjection(targetApp),
             Permissions.canControl(targetApp)
         else { return false }
-        // An argument prompt can give Tinycast focus. Never take it back from a third app.
+        // An argument prompt can give Valecast focus. Never take it back from a third app.
         if automaticGeneration == nil || NSWorkspace.shared.frontmostApplication == .current {
             targetApp.activate()
         }

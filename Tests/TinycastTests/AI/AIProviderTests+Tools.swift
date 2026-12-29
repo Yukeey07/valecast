@@ -215,7 +215,7 @@ extension AIProviderTests {
         let reachesTheToolLoop = events.contains {
             if case .toolCallRequested = $0 { true } else { false }
         }
-        #expect(!reachesTheToolLoop, "a server tool never reaches Tinycast's own tool loop")
+        #expect(!reachesTheToolLoop, "a server tool never reaches Valecast's own tool loop")
     }
 
     // MARK: Capabilities
@@ -238,7 +238,7 @@ extension AIProviderTests {
         AIModelSelection.codex(model: "gpt", effort: nil), .claude(model: "sonnet", effort: nil)
     ])
     func theCLIRoutesRunTheirOwnTools(_ selection: AIModelSelection) {
-        #expect(selection.runsItsOwnTools, "Tinycast never wraps these in its own loop")
+        #expect(selection.runsItsOwnTools, "Valecast never wraps these in its own loop")
     }
 
     @Test(arguments: [
@@ -246,7 +246,7 @@ extension AIProviderTests {
         .openCode(model: "m", effort: nil), .appleIntelligence,
         .api(connection: UUID(), model: "m", effort: nil)
     ])
-    func everyOtherRouteRunsTinycastsLoopOrHasNothingToCall(_ selection: AIModelSelection) {
+    func everyOtherRouteRunsValecastsLoopOrHasNothingToCall(_ selection: AIModelSelection) {
         #expect(!selection.runsItsOwnTools)
     }
 

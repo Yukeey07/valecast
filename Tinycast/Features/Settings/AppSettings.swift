@@ -218,7 +218,7 @@ final class AppSettings {
         didSet { defaults.set(escapeKeyBehavior.rawValue, forKey: Key.escapeKeyBehavior.rawValue) }
     }
 
-    /// Follow macOS, or pin Tinycast to one appearance. Applied by `AppCore.applyAppearance()`.
+    /// Follow macOS, or pin Valecast to one appearance. Applied by `AppCore.applyAppearance()`.
     var appearance: AppAppearance {
         didSet { defaults.set(appearance.rawValue, forKey: Key.appearance.rawValue) }
     }
@@ -438,7 +438,7 @@ final class AppSettings {
         didSet { defaults.set(notesFolder, forKey: Key.notesFolder.rawValue) }
     }
 
-    /// Off by default: connecting a server is consent to run code Tinycast did not write.
+    /// Off by default: connecting a server is consent to run code Valecast did not write.
     var mcpEnabled: Bool {
         didSet { defaults.set(mcpEnabled, forKey: Key.mcpEnabled.rawValue) }
     }
@@ -463,7 +463,7 @@ final class AppSettings {
         didSet { defaults.set(snippetsEnabled, forKey: Key.snippetsEnabled.rawValue) }
     }
 
-    /// Off out of the box: on means Tinycast may read a selection anywhere and type over it.
+    /// Off out of the box: on means Valecast may read a selection anywhere and type over it.
     var quickActionsEnabled: Bool {
         didSet { defaults.set(quickActionsEnabled, forKey: Key.quickActionsEnabled.rawValue) }
     }
@@ -515,7 +515,7 @@ final class AppSettings {
         }
     }
 
-    /// For a toolchain Tinycast doesn't know — mise or Nix shims are the common case.
+    /// For a toolchain Valecast doesn't know — mise or Nix shims are the common case.
     var extensionCustomSearchPaths: [String] {
         didSet {
             defaults.set(

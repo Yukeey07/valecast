@@ -187,7 +187,7 @@ final class CodexAppServerClient {
             throw ClientError.launchFailed(
                 String(
                     localized: """
-                        Tinycast could not read which MCP servers your Codex configuration runs, so it \
+                        Valecast could not read which MCP servers your Codex configuration runs, so it \
                         could not keep them out of the chat. Run \u{201C}codex mcp list\u{201D} in \
                         Terminal to see why.
                         """))
@@ -196,7 +196,7 @@ final class CodexAppServerClient {
             throw ClientError.launchFailed(
                 String(
                     localized: """
-                        Your Codex MCP server \u{201C}\(name)\u{201D} cannot be kept out of a Tinycast \
+                        Your Codex MCP server \u{201C}\(name)\u{201D} cannot be kept out of a Valecast \
                         chat, because a dot or an equals sign in its name cannot be addressed. Rename it \
                         in your Codex configuration.
                         """))
@@ -206,7 +206,7 @@ final class CodexAppServerClient {
                 String(
                     localized: """
                         Your Codex configuration has its own MCP server named \u{201C}\(taken)\u{201D}. \
-                        Rename it to use this Tinycast server with Codex.
+                        Rename it to use this Valecast server with Codex.
                         """))
         }
         let process = Process()
@@ -251,7 +251,7 @@ final class CodexAppServerClient {
         }
         self.process = process
         processID = launchID
-        // A server that dies mid-write must fail the write, not SIGPIPE Tinycast.
+        // A server that dies mid-write must fail the write, not SIGPIPE Valecast.
         _ = fcntl(stdin.fileHandleForWriting.fileDescriptor, F_SETNOSIGPIPE, 1)
         input = CodexInputWriter(stdin.fileHandleForWriting)
         self.toolServers = toolServers
@@ -263,7 +263,7 @@ final class CodexAppServerClient {
                 params: [
                     "clientInfo": [
                         "name": "tinycast",
-                        "title": "Tinycast",
+                        "title": "Valecast",
                         "version": Bundle.main.infoDictionary?["CFBundleShortVersionString"] as? String
                             ?? "0"
                     ],
@@ -417,12 +417,12 @@ final class CodexAppServerClient {
         case "tool/requestUserInput":
             result = ["answers": [:]]
         case "mcpServer/elicitation/request":
-            // A form, or a call on a turn that armed nothing: neither is a question Tinycast asks.
+            // A form, or a call on a turn that armed nothing: neither is a question Valecast asks.
             result = ["action": CodexElicitation.Action.decline.rawValue]
         default:
             _ = try? send(
                 CodexAppServerProtocol.errorResponse(
-                    id: id, message: "Tinycast does not expose Codex tools."))
+                    id: id, message: "Valecast does not expose Codex tools."))
             return
         }
         _ = try? send(CodexAppServerProtocol.response(id: id, result: result))

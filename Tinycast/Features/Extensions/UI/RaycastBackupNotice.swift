@@ -131,11 +131,11 @@ struct RaycastBackupNotice: View {
                 }
             }
             VStack(alignment: .leading, spacing: metrics.spacing.xs) {
-                Text("Thanks for using Tinycast!")
+                Text("Thanks for using Valecast!")
                 Text("This is the only way I can reach you, so I wanted to give you a heads-up.")
             }
             VStack(alignment: .leading, spacing: metrics.spacing.sm) {
-                Text("The next Tinycast update will remove Raycast extensions.")
+                Text("The next Valecast update will remove Raycast extensions.")
                     .fontWeight(.semibold)
                 Text("Please back up your extension data on each Mac before updating.")
             }
@@ -144,12 +144,12 @@ struct RaycastBackupNotice: View {
             .background(Theme.Colors.controlSurface, in: .rect(cornerRadius: metrics.radius.card))
 
             VStack(alignment: .leading, spacing: metrics.spacing.sm) {
-                Text("I’m focusing on native Tinycast extensions that can do more with less memory.")
+                Text("I’m focusing on native Valecast extensions that can do more with less memory.")
                 Text("I may bring Raycast support back as a native extension in its own repository.")
             }
             VStack(alignment: .leading, spacing: metrics.spacing.xs) {
                 Text("To keep using Raycast extensions, stay on this version.")
-                Text("Homebrew can also update Tinycast when you run `brew upgrade`.")
+                Text("Homebrew can also update Valecast when you run `brew upgrade`.")
                     .font(metrics.typography.rowTrailing)
                     .foregroundStyle(Theme.Colors.textSecondary)
             }
@@ -177,7 +177,7 @@ struct RaycastBackupNotice: View {
                             "Use each extension’s export option if it has one, or copy important entries into a private document."
                         )
                         Text("Open your saved files to make sure you have everything you need.")
-                        Text("Tinycast backups don’t include extension data.")
+                        Text("Valecast backups don’t include extension data.")
                             .foregroundStyle(.secondary)
                         Text(
                             "If you sync Raycast extensions, updating one Mac can remove them from your other Macs too."

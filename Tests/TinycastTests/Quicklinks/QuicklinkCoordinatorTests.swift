@@ -43,7 +43,7 @@ struct QuicklinkCoordinatorTests {
         #expect(scenario.interactions.copyWhileVisible == [false])
         #expect(
             scenario.interactions.messages == [
-                "Allow Tinycast under “\(Permissions.appControlName)” in System Settings."
+                "Allow Valecast under “\(Permissions.appControlName)” in System Settings."
             ])
         #expect(scenario.interactions.launched.isEmpty)
     }

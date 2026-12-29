@@ -57,7 +57,7 @@ private struct FileSearchAccessSection: View {
             } label: {
                 VStack(alignment: .leading, spacing: Theme.Spacing.xxs) {
                     SettingsRowTitle(.fileSearchFullDiskAccess, "Full Disk Access")
-                    Text(granted ? "Tinycast can index every folder." : "File Search can’t index without it.")
+                    Text(granted ? "Valecast can index every folder." : "File Search can’t index without it.")
                         .foregroundStyle(.secondary)
                 }
             }
@@ -68,7 +68,7 @@ private struct FileSearchAccessSection: View {
                 Text(
                     """
                     File Search builds a private index on this Mac. In System Settings, open \
-                    Privacy & Security › Full Disk Access and select Tinycast. If Tinycast isn’t \
+                    Privacy & Security › Full Disk Access and select Valecast. If Valecast isn’t \
                     listed, click + and choose it from Applications.
                     """
                 )
@@ -322,7 +322,7 @@ private func chooseFolders(message: String) -> [URL]? {
     panel.allowsMultipleSelection = true
     panel.prompt = String(localized: "Add")
     panel.message = message
-    // Tinycast is an accessory app, so the panel opens behind the frontmost app without this.
+    // Valecast is an accessory app, so the panel opens behind the frontmost app without this.
     NSApp.activate()
     guard panel.runModal() == .OK else { return nil }
     return panel.urls
